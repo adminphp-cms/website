@@ -197,7 +197,7 @@
                     <p class="mt-4 text-lg text-zinc-600 dark:text-zinc-400">Le starter contient des articles, des pages, un menu, des blocs et une démo complète.</p>
                     <x-copy-command class="mx-auto mt-8 max-w-2xl" command="git clone https://github.com/adminphp-cms/starter.git mon-site" />
                     <div class="mt-8 flex flex-wrap justify-center gap-x-8 gap-y-3 text-sm font-semibold text-brand">
-                        <a href="{{ route('docs.show', 'installation') }}" class="inline-flex items-center gap-2 hover:underline">
+                        <a href="{{ route('docs.show', ['en', 'installation']) }}" class="inline-flex items-center gap-2 hover:underline">
                             Lire la documentation
                             <span aria-hidden="true">→</span>
                         </a>
