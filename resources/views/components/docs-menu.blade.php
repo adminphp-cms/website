@@ -1,5 +1,5 @@
 {{-- The pages of the documentation, by section, the current one marked. --}}
-@props(['sections', 'current'])
+@props(['sections', 'current', 'locale'])
 
 <nav aria-label="Documentation" {{ $attributes->class('flex flex-col gap-7') }}>
     @foreach ($sections as $section => $pages)
@@ -10,7 +10,7 @@
                     @php($isCurrent = $link['slug'] === $current)
                     <li>
                         <a
-                            href="{{ route('docs.show', $link['slug']) }}"
+                            href="{{ route('docs.show', [$locale, $link['slug']]) }}"
                             @if ($isCurrent) aria-current="page" @endif
                             @class([
                                 '-ml-px block border-l py-1 pl-4 text-sm',

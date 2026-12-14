@@ -3,81 +3,133 @@
 use App\Documentation;
 use Illuminate\Support\Facades\File;
 
-it('opens the documentation on its first page', function () {
-    $this->get('/docs')->assertRedirect('/docs/installation');
+/**
+ * Every page in every language of the documentation: [locale, slug, title].
+ * Read before the application boots, as datasets are.
+ *
+ * @return array<string, array{0: string, 1: string, 2: string}>
+ */
+function documentationPages(): array
+{
+    $config = require __DIR__.'/../../config/docs.php';
+    $pages = [];
+
+    foreach (array_keys($config['locales']) as $locale) {
+        foreach ($config['sections'] as $section) {
+            foreach ($section['pages'] as $slug => $titles) {
+                $pages["{$locale}/{$slug}"] = [$locale, $slug, $titles[$locale]];
+            }
+        }
+    }
+
+    return $pages;
+}
+
+it('opens the documentation on its start page, in English by default', function () {
+    $this->get('/docs')->assertRedirect('/docs/en/installation');
+    $this->get('/docs/fr')->assertRedirect('/docs/fr/installation');
 });
 
-it('shows every page of the menu, with the menu', function (string $slug, string $title) {
-    $this->get("/docs/{$slug}")
+it('shows every page of the menu in every language, with the menu', function (string $locale, string $slug, string $title) {
+    $this->get("/docs/{$locale}/{$slug}")
         ->assertOk()
-        ->assertSee("<title>{$title} · Documentation AdminPHP</title>", false)
-        ->assertSee('aria-current="page"', false)
-        ->assertSee('Champs conditionnels')
-        ->assertSee('Pages uniques');
-})->with(function (): array {
-    // Read before the application boots, as datasets are.
-    $sections = (require __DIR__.'/../../config/docs.php')['sections'];
+        ->assertSee("<html lang=\"{$locale}\"", false)
+        ->assertSee("<title>{$title} · AdminPHP Documentation</title>", false)
+        ->assertSee('aria-current="page"', false);
+})->with(documentationPages());
 
-    return collect($sections)->flatMap(fn (array $pages): array => collect($pages)->map(fn (string $title, string $slug): array => [$slug, $title])->all())->all();
-});
+it('has a Markdown file for every page in every language, and a page of the menu for every file', function () {
+    $documentation = app(Documentation::class);
 
-it('has a Markdown file for every page of the menu, and a page of the menu for every file', function () {
-    $slugs = app(Documentation::class)->pages()->pluck('slug')->sort()->values()->all();
-    $files = collect(File::files(resource_path('docs')))->map(fn (SplFileInfo $file): string => $file->getBasename('.md'))->sort()->values()->all();
+    foreach (array_keys($documentation->locales()) as $locale) {
+        $slugs = $documentation->pages($locale)->pluck('slug')->sort()->values()->all();
+        $files = collect(File::files(resource_path("docs/{$locale}")))->map(fn (SplFileInfo $file): string => $file->getBasename('.md'))->sort()->values()->all();
 
-    expect($files)->toBe($slugs);
-});
-
-it('links only to pages that exist', function () {
-    $slugs = app(Documentation::class)->pages()->pluck('slug')->all();
-
-    foreach (File::files(resource_path('docs')) as $file) {
-        preg_match_all('#\]\(/docs/([a-z0-9-]+)#', File::get($file->getPathname()), $matches);
-
-        expect(array_diff($matches[1], $slugs))->toBe([], "{$file->getFilename()} links to a missing page.");
+        expect($files)->toBe($slugs, "resources/docs/{$locale} does not match the menu.");
     }
 });
 
-it('links to anchors that exist on the same page', function () {
-    foreach (app(Documentation::class)->pages() as $page) {
-        $html = app(Documentation::class)->page($page['slug'])['html'];
+it('links only to pages and anchors that exist, in the same language', function () {
+    $documentation = app(Documentation::class);
 
-        preg_match_all('/ id="([^"]+)"/', $html, $ids);
-        preg_match_all('/href="#([^"]+)"/', $html, $anchors);
+    foreach (array_keys($documentation->locales()) as $locale) {
+        $ids = $documentation->pages($locale)->mapWithKeys(function (array $page) use ($documentation, $locale): array {
+            preg_match_all('/ id="([^"]+)"/', $documentation->page($locale, $page['slug'])['html'], $matches);
 
-        expect(array_values(array_diff($anchors[1], $ids[1])))->toBe([], "{$page['slug']}.md links to a missing anchor.");
+            return [$page['slug'] => $matches[1]];
+        });
+
+        foreach ($ids->keys() as $slug) {
+            preg_match_all('/href="(?:\/docs\/([a-z]{2})\/([a-z0-9-]+))?(?:#([^"]+))?"/', $documentation->page($locale, $slug)['html'], $links, PREG_SET_ORDER);
+
+            foreach ($links as $link) {
+                [$linkLocale, $linkSlug, $anchor] = [$link[1] ?? '', $link[2] ?? '', $link[3] ?? ''];
+                $target = $linkSlug === '' ? $slug : $linkSlug;
+
+                if ($linkSlug !== '') {
+                    expect($linkLocale)->toBe($locale, "{$locale}/{$slug} links to another language.");
+                }
+
+                expect($ids->has($target))->toBeTrue("{$locale}/{$slug} links to the missing page {$target}.");
+
+                if ($anchor !== '') {
+                    expect(in_array($anchor, $ids[$target], true))->toBeTrue("{$locale}/{$slug} links to the missing anchor {$target}#{$anchor}.");
+                }
+            }
+        }
     }
+});
+
+it('answers 404 for a page or a language that does not exist', function () {
+    $this->get('/docs/en/unknown')->assertNotFound();
+    $this->get('/docs/de/installation')->assertNotFound();
+    $this->get('/docs/de')->assertNotFound();
+});
+
+it('links to the titles of a page, to its neighbours and to its translation', function () {
+    $this->get('/docs/fr/conditional-fields')
+        ->assertOk()
+        ->assertSee('<h2 id="introduction"><a href="#introduction">Introduction</a></h2>', false)
+        ->assertSee('<ul class="docs-toc">', false)
+        ->assertSee('href="'.route('docs.show', ['en', 'conditional-fields']).'"', false)
+        ->assertSee('hreflang="en"', false)
+        ->assertSeeInOrder(['Précédent', 'Validation', 'Suivant', 'Listes', 'Proposer une correction']);
+
+    $this->get('/docs/en/conditional-fields')
+        ->assertOk()
+        ->assertSee('href="'.route('docs.show', ['fr', 'conditional-fields']).'"', false)
+        ->assertSee('hreflang="fr"', false)
+        ->assertSeeInOrder(['Previous', 'Validation', 'Next', 'Listings', 'Suggest a fix']);
+});
+
+it('points the links between pages to the same language', function () {
+    $this->get('/docs/fr/fields')->assertSee('href="/docs/fr/modules"', false);
+    $this->get('/docs/en/fields')->assertSee('href="/docs/en/modules"', false);
 });
 
 it('gives a title used twice on a page its own anchor', function () {
-    $this->get('/docs/arborescences')
+    $this->get('/docs/fr/trees')
         ->assertSee('<h3 id="preparer-le-modele">', false)
         ->assertSee('<h3 id="preparer-le-modele-1">', false);
 });
 
-it('answers 404 for a page that is not in the menu', function () {
-    $this->get('/docs/inconnue')->assertNotFound();
-});
-
-it('links to the titles of a page and to its neighbours', function () {
-    $this->get('/docs/champs-conditionnels')
-        ->assertOk()
-        ->assertSee('<h2 id="introduction"><a href="#introduction">Introduction</a></h2>', false)
-        ->assertSee('<ul class="docs-toc">', false)
-        ->assertSeeInOrder(['Précédent', 'Validation', 'Suivant', 'Listes']);
-});
-
-it('shows notes and warnings as callouts', function () {
+it('shows notes and warnings as callouts, in the language of the page', function () {
     $directory = storage_path('framework/testing/docs');
-    File::ensureDirectoryExists($directory);
-    File::put("{$directory}/essai.md", "# Essai\n\n> [!WARNING]\n> Attention aux migrations.\n\n> [!NOTE]\n> Bon à savoir.\n");
-    config(['docs.sections' => ['Tests' => ['essai' => 'Essai']]]);
+    File::ensureDirectoryExists("{$directory}/en");
+    File::ensureDirectoryExists("{$directory}/fr");
+    File::put("{$directory}/en/sample.md", "# Sample\n\n> [!WARNING]\n> Mind the migrations.\n\n> [!NOTE]\n> Good to know.\n");
+    File::put("{$directory}/fr/sample.md", "# Essai\n\n> [!WARNING]\n> Attention aux migrations.\n");
+    config(['docs.sections' => [['title' => ['en' => 'Tests', 'fr' => 'Tests'], 'pages' => ['sample' => ['en' => 'Sample', 'fr' => 'Essai']]]]]);
     $this->app->instance(Documentation::class, new Documentation($directory));
 
-    $this->get('/docs/essai')
+    $this->get('/docs/en/sample')
         ->assertOk()
-        ->assertSee('<blockquote class="docs-callout docs-callout-warning"><p><strong class="docs-callout-label">Attention</strong> Attention aux migrations.', false)
-        ->assertSee('<strong class="docs-callout-label">Note</strong> Bon à savoir.', false);
+        ->assertSee('<blockquote class="docs-callout docs-callout-warning"><p><strong class="docs-callout-label">Warning</strong> Mind the migrations.', false)
+        ->assertSee('<strong class="docs-callout-label">Note</strong> Good to know.', false);
+
+    $this->get('/docs/fr/sample')
+        ->assertOk()
+        ->assertSee('<strong class="docs-callout-label">Attention</strong> Attention aux migrations.', false);
 
     File::deleteDirectory($directory);
 });
@@ -86,6 +138,7 @@ it('links to the documentation from the homepage', function () {
     $this->get('/')
         ->assertOk()
         ->assertSee(route('docs.index'))
+        ->assertSee(route('docs.show', ['en', 'installation']))
         ->assertSee('Point focal')
         ->assertSee('Pages uniques');
 });
