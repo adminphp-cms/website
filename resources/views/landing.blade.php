@@ -5,7 +5,10 @@
         ['Éditeur de blocs', 'Des pages construites avec vos propres blocs : texte, image, citation… réordonnés par glisser-déposer.', 'M4 5h7v6H4zM13 5h7v4h-7zM13 11h7v8h-7zM4 13h7v6H4z'],
         ['Publication', 'Brouillons séparés de la version en ligne, programmation, aperçu des modifications et révisions restaurables.', 'M5 12l4 4L19 6'],
         ['Médiathèque', 'Envoi d’images avec copies WebP responsives, et suivi de leur utilisation : une image utilisée ne peut pas être supprimée.', 'M4 5h16v14H4zM4 15l5-5 4 4 3-3 4 4'],
-        ['Multilingue', 'Chaque champ texte peut être traduit, avec le repli sur la langue par défaut et les traductions manquantes signalées.', 'M4 5h8M8 3v2m3 0c-1 5-4 8-7 9m3-5c1 2 3 4 6 5M13 21l4-9 4 9m-7-3h6'],
+        ['Champs conditionnels', 'Un champ ne s’affiche que selon un autre : une adresse pour un lien externe, une date pour un événement.', 'M4 6h6l4 6-4 6H4M14 12h6'],
+        ['Pages uniques', 'L’accueil ou « À propos » s’éditent directement, avec brouillons, versions et aperçu, sans liste à parcourir.', 'M3 11l9-7 9 7M5 10v10h14V10'],
+        ['Point focal', 'Les éditeurs choisissent la partie d’une image à garder : elle reste visible quel que soit le recadrage du site.', 'M12 15a3 3 0 100-6 3 3 0 000 6zM12 3v3M12 18v3M3 12h3M18 12h3'],
+        ['Multilingue', 'Contenus traduits avec repli sur la langue par défaut et traductions manquantes signalées. L’admin parle français et anglais.', 'M4 5h8M8 3v2m3 0c-1 5-4 8-7 9m3-5c1 2 3 4 6 5M13 21l4-9 4 9m-7-3h6'],
         ['Arborescences', 'Ordre manuel et sous-éléments pour les menus et les pages, déplaçables d’un niveau à l’autre.', 'M6 4v16M6 8h8M6 16h8M14 8h4M14 16h4'],
         ['Réglages', 'Un formulaire pour les valeurs du site (nom, logo, liens…), lues partout dans votre code.', 'M12 15a3 3 0 100-6 3 3 0 000 6zM19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-2.9 1.2V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-2.9-1.2l-.1.1a2 2 0 11-2.8-2.8l.1-.1A1.7 1.7 0 003 15H3a2 2 0 110-4h.1A1.7 1.7 0 004.6 9l-.1-.1a2 2 0 112.8-2.8l.1.1A1.7 1.7 0 0010 5V5a2 2 0 114 0v.1a1.7 1.7 0 002.9 1.2l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8'],
         ['Équipe', 'Rôles administrateur et éditeur, invitations par e-mail, et verrous d’édition quand deux personnes ouvrent le même contenu.', 'M16 19v-1a4 4 0 00-4-4H7a4 4 0 00-4 4v1M9.5 10a3 3 0 100-6 3 3 0 000 6zM21 19v-1a4 4 0 00-3-3.9M16 4.1a3 3 0 010 5.8'],
@@ -32,6 +35,7 @@
                 <nav class="flex items-center gap-6 text-sm">
                     <a href="#fonctionnalites" class="hidden hover:text-zinc-950 sm:block dark:hover:text-white">Fonctionnalités</a>
                     <a href="#comment" class="hidden hover:text-zinc-950 sm:block dark:hover:text-white">Comment ça marche</a>
+                    <a href="{{ route('docs.index') }}" class="hover:text-zinc-950 dark:hover:text-white">Documentation</a>
                     <a href="{{ $github }}/core" class="inline-flex items-center gap-2 rounded-full border border-zinc-200 px-3.5 py-1.5 font-medium text-zinc-900 hover:border-zinc-400 dark:border-zinc-700 dark:text-white dark:hover:border-zinc-500">
                         <x-github-icon class="size-4" />
                         GitHub
@@ -173,7 +177,7 @@
                     <ul class="grid gap-4 sm:grid-cols-2">
                         @foreach ([
                             ['Eloquent et Blade', 'Vos modèles restent des modèles. Pas de couche à contourner pour afficher un contenu.'],
-                            ['Testé partout', 'Plus de 240 tests, sur SQLite, MySQL et PostgreSQL, à chaque commit.'],
+                            ['Testé partout', 'Plus de 300 tests, sur SQLite, MySQL et PostgreSQL, à chaque commit.'],
                             ['Mises à jour sereines', 'Les migrations gardent vos données quand le package évolue.'],
                             ['Libre', 'Licence MIT. Le code est sur GitHub, les contributions bienvenues.'],
                         ] as [$title, $text])
@@ -192,10 +196,16 @@
                     <h2 class="text-3xl font-semibold tracking-tight text-zinc-950 sm:text-4xl dark:text-white">Lancez votre prochain site en dix minutes.</h2>
                     <p class="mt-4 text-lg text-zinc-600 dark:text-zinc-400">Le starter contient des articles, des pages, un menu, des blocs et une démo complète.</p>
                     <x-copy-command class="mx-auto mt-8 max-w-2xl" command="git clone https://github.com/adminphp-cms/starter.git mon-site" />
-                    <a href="{{ $github }}/starter" class="mt-8 inline-flex items-center gap-2 text-sm font-semibold text-brand hover:underline">
-                        Lire le guide de démarrage
-                        <span aria-hidden="true">→</span>
-                    </a>
+                    <div class="mt-8 flex flex-wrap justify-center gap-x-8 gap-y-3 text-sm font-semibold text-brand">
+                        <a href="{{ route('docs.show', 'installation') }}" class="inline-flex items-center gap-2 hover:underline">
+                            Lire la documentation
+                            <span aria-hidden="true">→</span>
+                        </a>
+                        <a href="{{ $github }}/starter" class="inline-flex items-center gap-2 hover:underline">
+                            Le guide du starter
+                            <span aria-hidden="true">→</span>
+                        </a>
+                    </div>
                 </div>
             </section>
         </main>
@@ -204,6 +214,7 @@
             <div class="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-4 py-8 text-sm sm:flex-row sm:px-6">
                 <p>Admin<span class="text-brand">PHP</span> · Licence MIT</p>
                 <nav class="flex gap-6">
+                    <a href="{{ route('docs.index') }}" class="hover:text-zinc-950 dark:hover:text-white">Documentation</a>
                     <a href="{{ $github }}/core" class="hover:text-zinc-950 dark:hover:text-white">Core</a>
                     <a href="{{ $github }}/starter" class="hover:text-zinc-950 dark:hover:text-white">Starter</a>
                     <a href="{{ $github }}" class="hover:text-zinc-950 dark:hover:text-white">GitHub</a>
