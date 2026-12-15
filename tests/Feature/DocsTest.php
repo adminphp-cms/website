@@ -134,6 +134,12 @@ it('shows notes and warnings as callouts, in the language of the page', function
     File::deleteDirectory($directory);
 });
 
+it('colours the code blocks by language', function () {
+    $this->get('/docs/en/fields')
+        ->assertOk()
+        ->assertSee('<pre data-lang="php" class="notranslate"><span class="hl-keyword">use</span> <span class="hl-type">AdminPhp\Fields\Text</span>;', escape: false);
+});
+
 it('links to the documentation from the homepage', function () {
     $this->get('/')
         ->assertOk()

@@ -343,7 +343,7 @@ An action applies to 100 items at most. An item that cannot receive it is left a
 In the form of a saved item, the "More actions" menu offers "Duplicate". The copy is created offline and opened right away:
 
 - it takes the content as it is edited, including a pending draft;
-- its title ends with "(copie)", in every language;
+- its title ends with "(copy)" in each of its languages ("(copie)" in French);
 - its address is rebuilt from this new title (`charpente-copie`);
 - its blocks are copied, and so are its links to other items.
 
