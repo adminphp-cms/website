@@ -343,7 +343,7 @@ Une action porte sur 100 contenus au plus. Un contenu qui ne peut pas la recevoi
 Dans le formulaire d’un contenu enregistré, le menu « Plus d’actions » propose « Dupliquer ». La copie est créée hors ligne et ouverte aussitôt :
 
 - elle reprend le contenu tel qu’il est édité, brouillon en attente compris ;
-- son titre finit par « (copie) », dans chaque langue ;
+- son titre finit par « (copie) » en français, « (copy) » en anglais : chaque langue a le sien ;
 - son adresse est refaite à partir de ce nouveau titre (`charpente-copie`) ;
 - ses blocs sont copiés, et ses liens vers d’autres contenus aussi.
 
