@@ -5,6 +5,7 @@ namespace App;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
+use Tempest\Highlight\CommonMark\HighlightExtension;
 
 /**
  * The pages of the documentation: Markdown files of resources/docs/{locale}, listed in config/docs.php.
@@ -86,7 +87,7 @@ class Documentation
         }
 
         $headings = [];
-        $html = Str::markdown(File::get($path));
+        $html = Str::markdown(File::get($path), extensions: [new HighlightExtension]);
         $html = $this->withCallouts($this->withTableOfContents($this->withHeadingIds($html, $headings)), $locale);
 
         return [

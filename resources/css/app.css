@@ -67,6 +67,53 @@
             @apply overflow-x-auto rounded-xl bg-zinc-950 p-5 font-mono text-[0.85rem] leading-6 text-zinc-100 ring-1 ring-zinc-900/10 dark:ring-white/10;
         }
 
+        /* Code tokens marked by tempest/highlight, on the dark background of the blocks. */
+        & pre {
+            & .hl-keyword {
+                @apply text-rose-400;
+            }
+
+            & :is(.hl-type, .hl-generic) {
+                @apply text-sky-300;
+            }
+
+            & :is(.hl-property, .hl-function-name) {
+                @apply text-violet-300;
+            }
+
+            & :is(.hl-value, .hl-string) {
+                @apply text-emerald-300;
+            }
+
+            & :is(.hl-literal, .hl-number) {
+                @apply text-amber-300;
+            }
+
+            & .hl-variable {
+                @apply text-orange-300;
+            }
+
+            & :is(.hl-attribute, .hl-tag) {
+                @apply text-teal-300;
+            }
+
+            & .hl-comment {
+                @apply text-zinc-500 italic;
+            }
+
+            & .hl-operator {
+                @apply text-zinc-400;
+            }
+
+            & .hl-addition {
+                @apply text-emerald-300;
+            }
+
+            & .hl-deletion {
+                @apply text-rose-400;
+            }
+        }
+
         & blockquote {
             @apply rounded-r-xl border-l-4 border-zinc-300 bg-zinc-50 px-5 py-3 text-zinc-700 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300;
 

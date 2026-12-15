@@ -12,7 +12,8 @@
         "php": "^8.3",
         "adminphp-cms/core": "@dev",
         "laravel/framework": "^13.17",
-        "laravel/tinker": "^3.0"
+        "laravel/tinker": "^3.0",
+        "tempest/highlight": "^2.30"
     },
     "require-dev": {
         "fakerphp/faker": "^1.23",
