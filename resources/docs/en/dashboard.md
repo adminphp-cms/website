@@ -71,6 +71,8 @@ Under the cards, the "Recent activity" block lists the eight latest saves and pu
 >
 > **Paul** saved changes to Renovating a Barn · Articles · 3 days ago
 
+A change made by an AI client through [MCP](/docs/ai) ends with "via" and the name of its access token, for example "· via Claude".
+
 The item's title leads to its form. It is displayed in the default language of the content, using its live value. As long as nothing has been saved, the block displays "No activity yet".
 
 ### What Is Recorded
@@ -114,8 +116,9 @@ Each activity entry has this shape:
     "itemId": "01JF8Z2K3H5D7C9B1N4M6P8QRS",
     "itemTitle": "Lake House",
     "userName": "Claire Morel",
+    "via": null,
     "at": "2026-12-14T09:30:00+00:00"
 }
 ```
 
-`action` is `published` or `saved`. `userName` is `null` when the author no longer exists; the admin then displays "Someone".
+`action` is `published` or `saved`. `userName` is `null` when the author no longer exists; the admin then displays "Someone". `via` is the name of the access token of a change made through MCP, `null` otherwise.

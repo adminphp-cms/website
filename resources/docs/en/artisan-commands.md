@@ -10,6 +10,7 @@
 - [adminphp:make:block](#adminphpmakeblock)
 - [adminphp:media:regenerate](#adminphpmediaregenerate)
 - [adminphp:media:sync-usages](#adminphpmediasync-usages)
+- [adminphp:token](#adminphptoken)
 
 ## Introduction
 
@@ -23,6 +24,7 @@ AdminPHP adds these commands to Artisan:
 | `adminphp:make:block` | Creates a block |
 | `adminphp:media:regenerate` | Rebuilds the responsive copies of images |
 | `adminphp:media:sync-usages` | Rebuilds the tracking of the files used by content |
+| `adminphp:token` | Creates or revokes the access token of an AI client |
 
 ## adminphp:install
 
@@ -129,3 +131,13 @@ php artisan adminphp:media:sync-usages
 ```
 
 Rebuilds the list of content that uses each media library file, for example after importing content directly into the database. This list is what prevents the deletion of a file that is in use. See [Media Library](/docs/media-library).
+
+## adminphp:token
+
+```bash
+php artisan adminphp:token editor@example.com --name="Claude"
+php artisan adminphp:token editor@example.com --revoke --name="Claude"
+```
+
+Creates an access token for an AI client, which then reads and writes the content of the admin through its MCP server, as the given user. The token is printed once, with the address of the server. With `--revoke`, deletes the tokens of the user, or only the one named by `--name`. Requires laravel/mcp. See [AI Agents and MCP](/docs/ai).
+

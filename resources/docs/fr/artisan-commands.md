@@ -10,6 +10,7 @@
 - [adminphp:make:block](#adminphpmakeblock)
 - [adminphp:media:regenerate](#adminphpmediaregenerate)
 - [adminphp:media:sync-usages](#adminphpmediasync-usages)
+- [adminphp:token](#adminphptoken)
 
 ## Introduction
 
@@ -23,6 +24,7 @@ AdminPHP ajoute ces commandes à Artisan :
 | `adminphp:make:block` | Crée un bloc |
 | `adminphp:media:regenerate` | Refait les copies responsives des images |
 | `adminphp:media:sync-usages` | Reconstruit le suivi des fichiers utilisés par les contenus |
+| `adminphp:token` | Crée ou révoque le jeton d’accès d’un client IA |
 
 ## adminphp:install
 
@@ -129,3 +131,13 @@ php artisan adminphp:media:sync-usages
 ```
 
 Reconstruit la liste des contenus qui utilisent chaque fichier de la médiathèque, par exemple après un import de contenus directement en base. C’est cette liste qui empêche de supprimer un fichier utilisé. Voir [Médiathèque](/docs/media-library).
+
+## adminphp:token
+
+```bash
+php artisan adminphp:token redaction@example.com --name="Claude"
+php artisan adminphp:token redaction@example.com --revoke --name="Claude"
+```
+
+Crée un jeton d’accès pour un client IA, qui lit et écrit ensuite les contenus de l’admin par son serveur MCP, en tant que l’utilisateur donné. Le jeton est affiché une seule fois, avec l’adresse du serveur. Avec `--revoke`, supprime les jetons de l’utilisateur, ou seulement celui nommé par `--name`. Nécessite laravel/mcp. Voir [Agents IA et MCP](/docs/ai).
+

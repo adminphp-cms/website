@@ -35,6 +35,7 @@
                 <nav class="flex items-center gap-6 text-sm">
                     <a href="#fonctionnalites" class="hidden hover:text-zinc-950 sm:block dark:hover:text-white">Fonctionnalités</a>
                     <a href="#comment" class="hidden hover:text-zinc-950 sm:block dark:hover:text-white">Comment ça marche</a>
+                    <a href="#ia" class="hidden hover:text-zinc-950 sm:block dark:hover:text-white">IA</a>
                     <a href="{{ route('docs.index') }}" class="hover:text-zinc-950 dark:hover:text-white">Documentation</a>
                     <a href="{{ $github }}/core" class="inline-flex items-center gap-2 rounded-full border border-zinc-200 px-3.5 py-1.5 font-medium text-zinc-900 hover:border-zinc-400 dark:border-zinc-700 dark:text-white dark:hover:border-zinc-500">
                         <x-github-icon class="size-4" />
@@ -161,6 +162,50 @@
                                 <p class="mt-2 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">{{ $text }}</p>
                             </div>
                         @endforeach
+                    </div>
+                </div>
+            </section>
+
+            {{-- AI --}}
+            <section id="ia" class="scroll-mt-16 border-t border-zinc-200 bg-zinc-50 py-24 dark:border-zinc-800 dark:bg-zinc-900/40">
+                <div class="mx-auto grid max-w-6xl gap-12 px-4 sm:px-6 lg:grid-cols-2 lg:items-center">
+                    <div>
+                        <p class="text-sm font-semibold text-brand">IA</p>
+                        <h2 class="mt-2 text-3xl font-semibold tracking-tight text-zinc-950 sm:text-4xl dark:text-white">Vos contenus, à portée de votre IA.</h2>
+                        <p class="mt-4 text-lg text-zinc-600 dark:text-zinc-400">AdminPHP parle MCP : Claude, ChatGPT ou Cursor lisent et écrivent vos contenus avec les mêmes règles que vos éditeurs.</p>
+
+                        <ul class="mt-8 grid gap-5">
+                            @foreach ([
+                                ['Rédaction', 'L’IA écrit, traduit et illustre vos contenus en Markdown. Tout part en brouillon : rien n’est publié sans votre demande.'],
+                                ['Garde-fous', 'Validation du formulaire, verrous d’édition, rôles, et chaque changement signé « via Claude » dans l’activité.'],
+                                ['Développement', 'Votre agent de code crée modules et blocs avec les générateurs, guidé par les consignes Laravel Boost du package.'],
+                            ] as [$title, $text])
+                                <li class="flex gap-3">
+                                    <svg class="mt-1 size-5 shrink-0 text-brand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l4 4L19 6" /></svg>
+                                    <p><span class="font-semibold text-zinc-950 dark:text-white">{{ $title }}.</span> <span class="text-zinc-600 dark:text-zinc-400">{{ $text }}</span></p>
+                                </li>
+                            @endforeach
+                        </ul>
+
+                        <a href="{{ route('docs.show', ['locale' => 'fr', 'page' => 'ai']) }}" class="mt-8 inline-flex items-center gap-1.5 font-medium text-brand hover:underline hover:underline-offset-4">
+                            Connecter votre IA
+                            <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+                        </a>
+                    </div>
+
+                    <div class="overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-sm dark:border-zinc-800 dark:bg-zinc-950" aria-label="Exemple d’échange avec un client IA">
+                        <div class="border-b border-zinc-200 px-5 py-3 text-xs font-medium text-zinc-500 dark:border-zinc-800">Claude · serveur MCP AdminPHP</div>
+                        <div class="grid gap-4 p-5 text-sm">
+                            <p class="ml-auto max-w-[85%] rounded-2xl rounded-br-sm bg-zinc-950 px-4 py-2.5 text-white dark:bg-zinc-800">Écris la critique du Bistrot des Halles à partir de mes notes, avec la photo de leur site.</p>
+
+                            <div class="grid gap-1.5 font-mono text-xs text-zinc-500">
+                                <p><span class="text-brand">●</span> describe-module <span class="text-zinc-400">article</span></p>
+                                <p><span class="text-brand">●</span> upload-media <span class="text-zinc-400">bistrot-des-halles.jpg</span></p>
+                                <p><span class="text-brand">●</span> create-item <span class="text-zinc-400">article · brouillon</span></p>
+                            </div>
+
+                            <p class="max-w-[85%] rounded-2xl rounded-bl-sm bg-zinc-100 px-4 py-2.5 text-zinc-800 dark:bg-zinc-900 dark:text-zinc-200">La critique est enregistrée en brouillon, avec la photo en couverture. Relisez-la dans l’admin, je la publie quand vous voulez.</p>
+                        </div>
                     </div>
                 </div>
             </section>

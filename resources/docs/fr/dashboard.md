@@ -71,6 +71,8 @@ Sous les cartes, le bloc « Activité récente » liste les huit derniers enregi
 >
 > **Paul** a enregistré des modifications sur Rénover une grange · Articles · il y a 3 jours
 
+Un changement fait par un client IA via [MCP](/docs/ai) se termine par « via » et le nom de son jeton d’accès, par exemple « · via Claude ».
+
 Le titre du contenu mène à son formulaire. Il est affiché dans la langue par défaut des contenus, avec sa valeur en ligne. Tant que rien n’est enregistré, le bloc affiche « Pas encore d’activité ».
 
 ### Ce qui est enregistré
@@ -114,8 +116,9 @@ Chaque entrée d’activité a cette forme :
     "itemId": "01JF8Z2K3H5D7C9B1N4M6P8QRS",
     "itemTitle": "Maison sur le bassin",
     "userName": "Claire Morel",
+    "via": null,
     "at": "2026-12-14T09:30:00+00:00"
 }
 ```
 
-`action` vaut `published` ou `saved`. `userName` est `null` quand l’auteur n’existe plus ; l’admin affiche alors « Quelqu’un ».
+`action` vaut `published` ou `saved`. `userName` est `null` quand l’auteur n’existe plus ; l’admin affiche alors « Quelqu’un ». `via` est le nom du jeton d’accès d’un changement fait par MCP, `null` sinon.

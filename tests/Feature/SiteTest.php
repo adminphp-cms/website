@@ -24,6 +24,14 @@ it('presents AdminPHP on the homepage', function () {
         ->assertSee('https://github.com/adminphp-cms/starter');
 });
 
+it('presents the MCP servers on the homepage, with a link to their documentation', function () {
+    $this->get('/')
+        ->assertOk()
+        ->assertSee('Vos contenus, à portée de votre IA.')
+        ->assertSee('create-item')
+        ->assertSee(route('docs.show', ['locale' => 'fr', 'page' => 'ai']));
+});
+
 it('lists only the articles online, newest first', function () {
     Article::factory()->published()->create(['title' => ['fr' => 'Ancien'], 'published_at' => now()->subMonth()]);
     Article::factory()->published()->create(['title' => ['fr' => 'Récent'], 'published_at' => now()->subDay()]);

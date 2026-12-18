@@ -110,6 +110,12 @@ return [
             ],
         ],
         [
+            'title' => ['en' => 'AI', 'fr' => 'IA'],
+            'pages' => [
+                'ai' => ['en' => 'AI Agents and MCP', 'fr' => 'Agents IA et MCP'],
+            ],
+        ],
+        [
             'title' => ['en' => 'Reference', 'fr' => 'Référence'],
             'pages' => [
                 'artisan-commands' => ['en' => 'Artisan Commands', 'fr' => 'Commandes Artisan'],

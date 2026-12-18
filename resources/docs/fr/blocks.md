@@ -17,6 +17,7 @@
 - [Afficher les blocs sur le site](#afficher-les-blocs-sur-le-site)
     - [La méthode renderBlocks](#la-methode-renderblocks)
     - [Les vues des blocs](#les-vues-des-blocs)
+    - [Préparer les données de la vue](#preparer-les-donnees-de-la-vue)
     - [Remplacer la vue d’un type de bloc](#remplacer-la-vue-dun-type-de-bloc)
     - [Une vue manquante](#une-vue-manquante)
 - [Lire le contenu d’un bloc](#lire-le-contenu-dun-bloc)
@@ -304,6 +305,57 @@ Le dossier des vues se règle avec la clé `blocks.views` de `config/adminphp.ph
     'views' => 'site.blocks',
 ],
 ```
+
+### Préparer les données de la vue
+
+Quand une vue a besoin de plus que les champs de son bloc, comme une requête, une valeur calculée ou des données à remettre en forme, préparez-les en PHP avec la méthode `viewData()` de la classe du bloc. Le tableau qu’elle renvoie s’ajoute aux variables de la vue, à côté de `$block` et `$item` :
+
+```php
+namespace App\AdminPhp\Blocks;
+
+use AdminPhp\Blocks\Block;
+use AdminPhp\Fields\Text;
+use AdminPhp\Models\Block as BlockModel;
+use App\Models\Project;
+use Illuminate\Database\Eloquent\Model;
+
+class LatestProjectsBlock extends Block
+{
+    public function form(): array
+    {
+        return [
+            Text::make('title')->label('Titre')->translatable(),
+            Text::make('count')->label('Nombre de projets')->number(min: 1, max: 12)->default(3),
+        ];
+    }
+
+    public function viewData(BlockModel $block, Model $item): array
+    {
+        return [
+            'projects' => Project::query()
+                ->published()
+                ->latest('published_at')
+                ->take((int) $block->translated('count') ?: 3)
+                ->get(),
+        ];
+    }
+}
+```
+
+La vue n’a plus qu’à afficher :
+
+```blade
+{{-- resources/views/blocks/latest-projects.blade.php --}}
+<section>
+    <h2>{{ $block->translated('title') }}</h2>
+
+    @foreach ($projects as $project)
+        <a href="{{ route('projects.show', $project->slug) }}">{{ $project->title }}</a>
+    @endforeach
+</section>
+```
+
+`viewData()` est aussi appelée dans l’[aperçu](/docs/preview), avec les valeurs non enregistrées du formulaire. `$block` et `$item` ne peuvent pas être remplacées : une clé portant l’un de ces noms est ignorée.
 
 ### Remplacer la vue d’un type de bloc
 
