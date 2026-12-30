@@ -24,6 +24,7 @@
     - [File d’attente](#file-dattente)
 - [Verrous d’édition](#verrous-dedition)
 - [Blocs](#blocs)
+- [Assistants IA](#assistants-ia)
 
 ## Introduction
 
@@ -58,6 +59,10 @@ Le fichier du package est fusionné avec le vôtre : une clé absente de votre f
 | `media.queue` | `ADMINPHP_MEDIA_QUEUE` | `null` (la connexion par défaut) |
 | `locks.ttl` | | `120` (secondes) |
 | `blocks.views` | | `'blocks'` |
+| `mcp.enabled` | `ADMINPHP_MCP` | `true` |
+| `mcp.path` | | `'mcp'` |
+| `mcp.middleware` | | `['throttle:60,1']` |
+| `mcp.dev_server` | `ADMINPHP_MCP_DEV` | `true` quand l’environnement est `local` |
 
 ## Adresse de l’admin
 
@@ -307,3 +312,23 @@ Voir [Verrous d’édition](/docs/locks).
 ```
 
 Avec `'views' => 'site.blocks'`, la vue d’un bloc `quote` est `resources/views/site/blocks/quote.blade.php`. Voir [Blocs](/docs/blocks).
+
+## Assistants IA
+
+Avec `laravel/mcp` installé, `mcp` règle les serveurs auxquels se connectent les assistants IA :
+
+```php
+'mcp' => [
+    'enabled' => env('ADMINPHP_MCP', true),
+    'path' => 'mcp',
+    'middleware' => ['throttle:60,1'],
+    'dev_server' => env('ADMINPHP_MCP_DEV', env('APP_ENV') === 'local'),
+],
+```
+
+- `enabled` active les deux serveurs. Avec `ADMINPHP_MCP=false`, ils n’existent plus, et la carte « Assistants IA » disparaît de « Mon compte ».
+- `path` est l’adresse du serveur de contenu, sous celle de l’admin : `/admin/mcp`.
+- `middleware` s’applique à ce serveur avant la vérification de la clé. Par défaut, il accepte 60 requêtes par minute.
+- `dev_server` active le serveur de développement, par défaut dans l’environnement `local` seulement.
+
+Voir [Assistants IA (MCP)](/docs/mcp).

@@ -106,6 +106,7 @@ return [
                 'users' => ['en' => 'Users and Roles', 'fr' => 'Utilisateurs et rôles'],
                 'locks' => ['en' => 'Edit Locks', 'fr' => 'Verrous d’édition'],
                 'dashboard' => ['en' => 'Dashboard', 'fr' => 'Tableau de bord'],
+                'mcp' => ['en' => 'AI Assistants (MCP)', 'fr' => 'Assistants IA (MCP)'],
                 'admin-language' => ['en' => 'Admin Language', 'fr' => 'Langue de l’admin'],
             ],
         ],

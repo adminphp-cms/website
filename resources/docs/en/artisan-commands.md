@@ -3,6 +3,7 @@
 - [Introduction](#introduction)
 - [adminphp:install](#adminphpinstall)
 - [adminphp:user](#adminphpuser)
+- [adminphp:token](#adminphptoken)
 - [adminphp:make:module](#adminphpmakemodule)
     - [Base Module](#base-module)
     - [Options](#options)
@@ -19,6 +20,7 @@ AdminPHP adds these commands to Artisan:
 | --- | --- |
 | `adminphp:install` | Publishes the configuration, the migrations, `routes/adminphp.php`, and the admin files, then runs the migrations |
 | `adminphp:user` | Creates an admin account, or changes the password and role of an existing account |
+| `adminphp:token` | Creates or revokes the access keys of AI assistants |
 | `adminphp:make:module` | Creates a module with its model and migration, declared in `routes/adminphp.php` |
 | `adminphp:make:block` | Creates a block |
 | `adminphp:media:regenerate` | Rebuilds the responsive copies of images |
@@ -65,6 +67,23 @@ php artisan adminphp:user camille@example.com --name="Camille Martin" --role=edi
 | `--role=` | `admin` (the default for a new account) or `editor` |
 
 Anything missing is asked for. With the address of an existing account, the command changes its password, and its role if `--role` is given. See [Users and Roles](/docs/users).
+
+## adminphp:token
+
+```bash
+php artisan adminphp:token camille@atelier-lumen.ch --name="Claude Code" --days=30 --write
+```
+
+Creates an access key with which an AI assistant acts as this admin user, and shows it once.
+
+| Option | Effect |
+| --- | --- |
+| `--name` | The name of the key, `MCP` by default |
+| `--days` | How long it is valid: 30, 90 (default), or 365 days |
+| `--write` | Lets the assistant change content; without it, the key is read only |
+| `--revoke` | Deletes the user's keys instead of creating one; with `--name`, only those with that name |
+
+See [AI Assistants (MCP)](/docs/mcp).
 
 ## adminphp:make:module
 
