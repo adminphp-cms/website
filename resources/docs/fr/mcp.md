@@ -12,16 +12,20 @@
     - [OpenAI](#openai)
     - [Google](#google)
     - [Mistral](#mistral)
+    - [Cursor](#cursor)
     - [Un autre client](#un-autre-client)
 - [Ce qu’un assistant peut faire](#ce-quun-assistant-peut-faire)
     - [Lire](#lire)
     - [Écrire](#ecrire)
+    - [Le texte riche en Markdown](#le-texte-riche-en-markdown)
+    - [Des images venues du web](#des-images-venues-du-web)
     - [Ce qui protège votre site](#ce-qui-protege-votre-site)
     - [Ce qu’il ne peut pas faire](#ce-quil-ne-peut-pas-faire)
 - [Le serveur de développement](#le-serveur-de-developpement)
     - [Connecter votre assistant de code](#connecter-votre-assistant-de-code)
     - [Ses outils](#ses-outils)
     - [Créer un module](#creer-un-module)
+    - [Laravel Boost](#laravel-boost)
 - [Configuration](#configuration)
 
 ## Introduction
@@ -148,6 +152,23 @@ headers = { Authorization = "Bearer VOTRE_CLE" }
 
 Dans Le Chat, un administrateur de l’espace ajoute un connecteur MCP personnalisé avec l’adresse du serveur, puis colle la clé seule comme jeton Bearer.
 
+### Cursor
+
+Cursor, comme les autres clients configurés par un fichier JSON, prend l’adresse et l’en-tête :
+
+```json
+{
+    "mcpServers": {
+        "atelier-lumen": {
+            "url": "https://atelier-lumen.ch/admin/mcp",
+            "headers": {
+                "Authorization": "Bearer VOTRE_CLE"
+            }
+        }
+    }
+}
+```
+
 ### Un autre client
 
 Tout client MCP qui accepte le transport HTTP et des en-têtes personnalisés convient : donnez-lui l’adresse du serveur et l’en-tête `Authorization: Bearer VOTRE_CLE`.
@@ -184,13 +205,22 @@ Avec une clé qui autorise l’écriture :
 | `upload-media` | Ajoute une image ou un document depuis une adresse web publique |
 | `update-settings` | Modifie les réglages du site, pour les administrateurs |
 
-L’assistant écrit le [texte riche](/docs/rich-text) en Markdown ; AdminPHP le convertit.
+Les valeurs suivent les champs du module, et les champs absents ne changent pas.
+
+### Le texte riche en Markdown
+
+Un assistant écrit le [texte riche](/docs/rich-text) en Markdown. AdminPHP le transforme en document de l’éditeur, dans les limites de la barre d’outils du champ : un titre devient un paragraphe quand le champ ne propose pas de titres, et une mise en forme absente de la barre ne garde que son texte. Cela vaut aussi dans les répéteurs et dans les champs des blocs.
+
+### Des images venues du web
+
+`upload-media` ajoute à la [médiathèque](/docs/media-library) un fichier trouvé à une adresse publique, avec les mêmes contrôles qu’un envoi : types acceptés et taille maximale. Le serveur refuse les adresses de votre propre réseau (`127.0.0.1`, `10.0.0.0/8`, métadonnées du cloud…), même atteintes par une redirection.
 
 ### Ce qui protège votre site
 
 - Dans un module publiable, un nouveau contenu reste en brouillon jusqu’à sa [publication](/docs/publishing).
 - Dans un module [avec versions](/docs/drafts-and-revisions), modifier un contenu en ligne prépare un brouillon : le site ne change pas avant la publication.
 - Sans versions, modifier un contenu en ligne change le site aussitôt. Le serveur demande d’abord à l’assistant d’obtenir votre accord.
+- Les règles du formulaire s’appliquent : l’assistant reçoit les mêmes messages d’erreur qu’un éditeur.
 - Un contenu que quelqu’un d’autre [modifie dans l’admin](/docs/locks) ne peut pas être changé.
 - Dans les modules avec versions, l’historique et le tableau de bord montrent le nom de la clé à côté des modifications faites avec elle.
 
@@ -243,6 +273,14 @@ php artisan migrate
 
 > [!NOTE]
 > Un module publiable est généré avec un titre et une adresse (`slug`). Précisez-le si vos contenus n’ont pas leur propre page, pour que l’assistant les retire. Le serveur ne voit un nouveau module qu’après un redémarrage : reconnectez-le avant de demander à l’assistant de vérifier son travail.
+
+### Laravel Boost
+
+AdminPHP fournit des consignes et un skill `adminphp-development` pour [Laravel Boost](https://github.com/laravel/boost). Ils apprennent à votre assistant de code à déclarer les modules, les champs et les blocs, et à afficher leurs contenus sur le site. Boost les installe avec les autres :
+
+```bash
+php artisan boost:install
+```
 
 ## Configuration
 

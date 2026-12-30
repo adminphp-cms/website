@@ -17,6 +17,7 @@
 - [Displaying Blocks on the Site](#displaying-blocks-on-the-site)
     - [The renderBlocks Method](#the-renderblocks-method)
     - [Block Views](#block-views)
+    - [Preparing Data for the View](#preparing-data-for-the-view)
     - [Overriding a Block Type's View](#overriding-a-block-types-view)
     - [A Missing View](#a-missing-view)
 - [Reading a Block's Content](#reading-a-blocks-content)
@@ -304,6 +305,57 @@ The views folder is set with the `blocks.views` key of `config/adminphp.php`. Wi
     'views' => 'site.blocks',
 ],
 ```
+
+### Preparing Data for the View
+
+When a view needs more than the fields of its block, such as a query, a computed value, or data to reshape, prepare it in PHP with the `viewData()` method of the block class. The array it returns is added to the variables of the view, next to `$block` and `$item`:
+
+```php
+namespace App\AdminPhp\Blocks;
+
+use AdminPhp\Blocks\Block;
+use AdminPhp\Fields\Text;
+use AdminPhp\Models\Block as BlockModel;
+use App\Models\Project;
+use Illuminate\Database\Eloquent\Model;
+
+class LatestProjectsBlock extends Block
+{
+    public function form(): array
+    {
+        return [
+            Text::make('title')->label('Title')->translatable(),
+            Text::make('count')->label('Number of projects')->number(min: 1, max: 12)->default(3),
+        ];
+    }
+
+    public function viewData(BlockModel $block, Model $item): array
+    {
+        return [
+            'projects' => Project::query()
+                ->published()
+                ->latest('published_at')
+                ->take((int) $block->translated('count') ?: 3)
+                ->get(),
+        ];
+    }
+}
+```
+
+The view then only displays:
+
+```blade
+{{-- resources/views/blocks/latest-projects.blade.php --}}
+<section>
+    <h2>{{ $block->translated('title') }}</h2>
+
+    @foreach ($projects as $project)
+        <a href="{{ route('projects.show', $project->slug) }}">{{ $project->title }}</a>
+    @endforeach
+</section>
+```
+
+`viewData()` is also called in the [preview](/docs/preview), with the unsaved values of the form. `$block` and `$item` cannot be replaced: a key with one of these names is ignored.
 
 ### Overriding a Block Type's View
 
