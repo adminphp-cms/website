@@ -13,6 +13,7 @@
 - [Menus](#menus)
 - [Settings](#settings)
 - [Page Title and Description](#page-title-and-description)
+- [Edit Link](#edit-link)
 
 ## Introduction
 
@@ -84,22 +85,23 @@ See [Translations](/docs/translations).
 
 ## Images
 
-An `Image` field stores the ID of its media. Add a method to the model to load it:
+An `Image` field stores the ID of its media in its column. Declare an ordinary relationship, under another name than the column:
 
 ```php
 use AdminPhp\Models\Media;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-public function coverMedia(): ?Media
+public function coverMedia(): BelongsTo
 {
-    return $this->cover !== null ? Media::query()->find($this->cover) : null;
+    return $this->belongsTo(Media::class, 'cover');
 }
 ```
 
 ```blade
-@if ($cover = $project->coverMedia())
-    <x-adminphp::image :media="$cover" :alt="$project->title" sizes="(min-width: 1024px) 50vw, 100vw" class="aspect-[4/3] w-full object-cover" />
-@endif
+<x-adminphp::image :media="$project->coverMedia" :alt="$project->title" sizes="(min-width: 1024px) 50vw, 100vw" class="aspect-[4/3] w-full object-cover" />
 ```
+
+The component displays nothing without an image. In a list, load the covers with the items: `Project::query()->published()->with('coverMedia')->get()`. The relationship also works in the [preview](/docs/preview), with the image chosen in the form.
 
 See [Responsive Images](/docs/images) and [Focal Point](/docs/focal-point).
 
@@ -127,7 +129,7 @@ See [Rich Text](/docs/rich-text).
 @endforeach
 ```
 
-See [Related Content](/docs/relations).
+To load them with a list, declare them as a relationship. See [Related Content](/docs/relations).
 
 ## Menus
 
@@ -163,3 +165,26 @@ For values specific to SEO, add fields in the side column:
 Text::make('meta_title')->label('Title for search engines')->translatable()->maxLength(60)->inSidebar(),
 Text::make('meta_description')->label('Description for search engines')->multiline()->translatable()->inSidebar(),
 ```
+
+## Edit Link
+
+`<x-adminphp::edit-link>` links a page of the site to the form of its content in the admin. Only the users logged in to the admin see it. It displays nothing to visitors, nor for a model without a module:
+
+```blade
+<x-adminphp::edit-link :item="$project" class="edit-button" target="_blank" />
+```
+
+The link comes without any style, and says "Edit in the admin", in the [admin language](/docs/admin-language). The content of the component replaces this text.
+
+For your own markup, `AdminPhp` gives the address, `null` for a model without a module, and tells whether to show it:
+
+```blade
+@inject('adminPhp', 'AdminPhp\AdminPhp')
+
+@if ($adminPhp->canAccess(request()) && $url = $adminPhp->editUrl($project))
+    <a href="{{ $url }}">Edit this project</a>
+@endif
+```
+
+> [!WARNING]
+> Leave the link out of pages cached for every visitor: they would all receive the version of the person who filled the cache.

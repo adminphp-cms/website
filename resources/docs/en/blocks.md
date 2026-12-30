@@ -1,6 +1,7 @@
 # Blocks
 
 - [Introduction](#introduction)
+- [The Default Blocks](#the-default-blocks)
 - [Creating a Block](#creating-a-block)
     - [The Generator](#the-generator)
     - [Block Properties](#block-properties)
@@ -34,23 +35,41 @@ Blocks let editors compose a page from building blocks that you define: a paragr
 
 Use blocks when the layout of a piece of content changes from one page to the next: the presentation of a project, an article, an "About" page. For a fixed structure, ordinary fields are enough (see [Fields](/docs/fields)).
 
+## The Default Blocks
+
+AdminPHP comes with three blocks, in `AdminPhp\Blocks`. A `Blocks` field offers them without any configuration:
+
+| Class | Type | Fields |
+| --- | --- | --- |
+| `TextBlock` | `text` | `body`, a rich text |
+| `ImageBlock` | `image` | `image`, `alt` (in the sidebar), and `caption` |
+| `QuoteBlock` | `quote` | `quote` and `author` |
+
+Each has a plain view, without any style. Write your own in `resources/views/blocks/{type}.blade.php`, which is used first, or copy those of the package to change them:
+
+```bash
+php artisan vendor:publish --tag=adminphp-blocks
+```
+
+To offer yours next to them, see [The Blocks Field](#the-blocks-field).
+
 ## Creating a Block
 
 ### The Generator
 
-The `adminphp:make:block` command creates the block's class in `app/AdminPhp/Blocks`:
+The `adminphp:make:block` command creates the block's class in `app/AdminPhp/Blocks`, and its view in `resources/views/blocks`:
 
 ```bash
 php artisan adminphp:make:block Quote
 ```
 
-The name may or may not end with `Block`: `Quote` and `QuoteBlock` both create `app/AdminPhp/Blocks/QuoteBlock.php`. If the file already exists, the command stops; add `--force` to overwrite it:
+The name may or may not end with `Block`: `Quote` and `QuoteBlock` both create `app/AdminPhp/Blocks/QuoteBlock.php` and `resources/views/blocks/quote.blade.php`. If the class already exists, the command stops. A view that already exists is kept. Add `--force` to overwrite both, including a view you edited:
 
 ```bash
 php artisan adminphp:make:block Quote --force
 ```
 
-The generated block contains a required `text` field, translatable when the site has several languages:
+The generated block contains a required `text` field, translatable when the site has several languages, which its view displays:
 
 ```php
 namespace App\AdminPhp\Blocks;
@@ -159,29 +178,26 @@ public function form(): array
 
 ### The Blocks Field
 
-A `Blocks` field opens a block area in a module's form. Its `allow()` method lists the block types that editors can insert there, in menu order:
+A `Blocks` field opens a block area in a module's form. It offers the [default blocks](#the-default-blocks), or those listed by its `allow()` method, in menu order:
 
 ```php
-use App\AdminPhp\Blocks\ImageBlock;
-use App\AdminPhp\Blocks\QuoteBlock;
-use App\AdminPhp\Blocks\TextBlock;
 use AdminPhp\Fields\Blocks;
 use AdminPhp\Fields\Text;
+use App\AdminPhp\Blocks\GalleryBlock;
 
 public function form(): array
 {
     return [
         Text::make('title')->label('Title')->translatable()->required(),
         Blocks::make('content')->label('Content')->allow([
-            TextBlock::class,
-            ImageBlock::class,
-            QuoteBlock::class,
+            ...Blocks::DEFAULTS,
+            GalleryBlock::class,
         ]),
     ];
 }
 ```
 
-Without `allow()`, the area offers no block: the admin displays "No block type is allowed" in place of the editor. With `required()`, the content must have at least one block. Each block is validated with the rules of its own fields.
+`Blocks::DEFAULTS` contains the three default blocks. Leave it out to offer only yours. With `required()`, the content must have at least one block. Each block is validated with the rules of its own fields.
 
 A `Blocks` field cannot be translatable: `translatable()` throws a `LogicException`. Translate the fields of its blocks instead.
 
@@ -231,22 +247,19 @@ On the site, name the area to display: `$project->renderBlocks('sidebar')` (see 
 
 ### Inserting a Block
 
-Below the blocks, the "Add a block, or type / to search for one" field opens the menu of allowed blocks, each with its icon, title, and description. Typing filters the menu: `/image` or `image` keeps only the blocks whose title, description, or type contains "image", ignoring accents. The ↑ and ↓ arrows move through the menu, Enter inserts the chosen block, and Esc closes the menu.
+The last line of the area, "Write here, or type / to choose a block", takes text directly: it becomes a new paragraph. Typing `/` opens the menu of allowed blocks, each with its icon, title, and description, followed by the shapes of the text, such as a heading or a list. The "+" button in the margin opens the same menu.
 
-Between two blocks, and above the first one, a "+" button ("Insert a block here") appears on hover. It opens the same menu, with its own "Search for a block" field.
+Typing filters the menu: `/image` keeps only the blocks whose title, description, or type contains "image", ignoring accents. The ↑ and ↓ arrows move through the menu, Enter inserts the chosen block, and Esc closes the menu.
+
+Between two blocks, and above the first one, a "+" button ("Insert a block here") appears on hover. It opens the menu of blocks, with its own "Search for a block" field.
 
 A new block receives the default values of its fields, and its first field takes focus.
 
 ### Selecting, Moving, and Deleting
 
-Clicking or typing in a block selects it. A toolbar then appears above it:
+Clicking or typing in a block selects it. A handle then appears in the margin: drag it to move the block, or click it for its actions, "Move up", "Move down", "Duplicate", and "Delete".
 
-- the "Drag to move" handle, to move the block by drag and drop;
-- the block's icon and title;
-- the formatting tools of the rich text being edited;
-- the "Move up", "Move down", "Duplicate", and "Delete" buttons.
-
-Deleting a block that has content asks for confirmation ("Delete this "Image" block and its content?"). A duplicated block is inserted right below the original, with a copy of its content.
+A duplicated block is inserted right below the original, with a copy of its content. A deleted block disappears at once, without a confirmation: the message "“Image” block deleted" offers "Undo", as does ⌘Z (Ctrl + Z).
 
 A block whose type is no longer in `allow()` displays "Unknown block type: quote" instead of its fields, and saving is refused as long as it remains. Delete it, or put its type back in `allow()`.
 
@@ -288,7 +301,7 @@ In the [preview](/docs/preview), `renderBlocks()` renders the form's blocks, eve
 
 ### Block Views
 
-Each block type has its view in `resources/views/blocks`, named after its type: `blocks/quote.blade.php` for `QuoteBlock`, `blocks/two-columns.blade.php` for `TwoColumnsBlock`. The view receives the block in `$block` (an `AdminPhp\Models\Block` model) and the content that displays it in `$item`:
+Each block type has its view in `resources/views/blocks`, created by the generator and named after its type: `blocks/quote.blade.php` for `QuoteBlock`, `blocks/two-columns.blade.php` for `TwoColumnsBlock`. The view receives the block in `$block` (an `AdminPhp\Models\Block` model) and the content that displays it in `$item`:
 
 ```blade
 {{-- resources/views/blocks/quote.blade.php --}}
@@ -369,7 +382,7 @@ To override a view while keeping all the areas, pass `null` as the field name: `
 
 ### A Missing View
 
-A block whose view does not exist yet does not break the page. While `APP_DEBUG` is enabled, it is replaced by a red frame that shows the file to create: "Block "gallery" has no view: create resources/views/blocks/gallery.blade.php". In production, with `APP_DEBUG=false`, it displays nothing.
+Without a view of your own, a default block uses that of the package. Any other block whose view does not exist yet does not break the page. While `APP_DEBUG` is enabled, it is replaced by a red frame that shows the file to create: "Block "gallery" has no view: create resources/views/blocks/gallery.blade.php". In production, with `APP_DEBUG=false`, it displays nothing.
 
 ## Reading a Block's Content
 

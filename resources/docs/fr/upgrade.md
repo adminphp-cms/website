@@ -13,6 +13,8 @@
 - [La configuration](#la-configuration)
 - [Les traductions](#les-traductions)
 - [Après la mise à jour](#apres-la-mise-a-jour)
+- [Passer de la 0.3 à la 0.4](#passer-de-la-03-a-la-04)
+- [Passer de la 0.2 à la 0.3](#passer-de-la-02-a-la-03)
 
 ## Introduction
 
@@ -20,21 +22,21 @@ Mettre à jour AdminPHP tient en deux commandes : `composer update` pour le code
 
 ## Politique de versions
 
-AdminPHP suit le [versionnage sémantique](https://semver.org/lang/fr/) : un numéro `MAJEURE.MINEURE.CORRECTIF`. Un correctif (0.1.3 → 0.1.4) ne fait que corriger, une version mineure ajoute des fonctionnalités, une version majeure peut changer l’API.
+AdminPHP suit le [versionnage sémantique](https://semver.org/lang/fr/) : un numéro `MAJEURE.MINEURE.CORRECTIF`. Un correctif (0.4.1 → 0.4.2) ne fait que corriger, une version mineure ajoute des fonctionnalités, une version majeure peut changer l’API.
 
 ### Avant la 1.0
 
-Jusqu’à la 1.0, une version mineure (0.1 → 0.2) peut changer l’API. Demandez donc `^0.1` dans votre `composer.json` : vous recevez les corrections et les ajouts de la 0.1, jamais la 0.2 sans l’avoir choisie.
+Jusqu’à la 1.0, une version mineure (0.3 → 0.4) peut changer l’API. Demandez donc `^0.4` dans votre `composer.json` : vous recevez les corrections et les ajouts de la 0.4, jamais la 0.5 sans l’avoir choisie.
 
 ```json
 {
     "require": {
-        "adminphp-cms/core": "^0.1"
+        "adminphp-cms/core": "^0.4"
     }
 }
 ```
 
-Pour passer à la version mineure suivante, changez la contrainte (`^0.2`) après avoir lu ses notes de version.
+Pour passer à la version mineure suivante, changez la contrainte (`^0.5`) après avoir lu ses notes de version.
 
 ### Notes de version
 
@@ -132,3 +134,27 @@ php artisan adminphp:media:sync-usages
 ```
 
 Si vous mettez en cache les routes ou la configuration, refaites les caches après la mise à jour. Voir [Commandes Artisan](/docs/artisan-commands) et [Déploiement](/docs/deployment).
+
+## Passer de la 0.3 à la 0.4
+
+```bash
+composer require adminphp-cms/core:^0.4
+php artisan adminphp:install --migrate
+```
+
+- **Migration** : quatre nouvelles colonnes dans la table des utilisateurs, pour la [double authentification](/docs/two-factor). Tant qu’elle n’a pas été lancée, tout le monde se connecte avec son seul mot de passe.
+- **Messages de connexion** : ils viennent maintenant des traductions du package. Si vous aviez changé `auth.failed` ou `auth.throttle` pour l’admin, déplacez vos textes vers `session` dans `lang/vendor/adminphp/{langue}/messages.php`.
+- **`related()`** lit `relatedItems` quand elle est déjà chargée. Rechargez-la si votre code change les liens entre-temps (voir [Liens entre contenus](/docs/relations)).
+- **`adminphp:make:block --force`** écrase maintenant aussi la vue du bloc.
+
+## Passer de la 0.2 à la 0.3
+
+```bash
+composer require adminphp-cms/core:^0.3
+php artisan adminphp:install --migrate
+```
+
+- **Migrations** : la table des clés d’accès, et une colonne sur les versions.
+- **Photos de téléphone** : des photos en portrait envoyées avec GD pouvaient être tournées de travers. `php artisan adminphp:media:regenerate` les répare.
+- **Vos propres blocs** : `Block` reçoit `viewData()`, `view()` et `$view`. Renommez les vôtres si un bloc utilise déjà un de ces noms pour autre chose.
+- **Les champs `Blocks` sans `allow()`** ne proposaient rien, et proposent maintenant les [blocs par défaut](/docs/blocks#les-blocs-par-defaut).

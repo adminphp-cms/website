@@ -7,6 +7,7 @@
 - [Layout](#layout)
     - [Content Column](#content-column)
     - [Title and Lead](#title-and-lead)
+    - [Other Details](#other-details)
     - [Sidebar](#sidebar)
     - [Block Settings](#block-settings)
 - [Helping the Editor](#helping-the-editor)
@@ -15,7 +16,7 @@
     - [Default Value](#default-value)
     - [Input Languages](#input-languages)
 - [Saving](#saving)
-    - [Saving by Hand](#saving-by-hand)
+    - [When Changes Are Saved](#when-changes-are-saved)
     - [How Values Are Written](#how-values-are-written)
     - [Published Content and Drafts](#published-content-and-drafts)
 - [Read-Only Mode](#read-only-mode)
@@ -95,6 +96,10 @@ return [
 ```
 
 A field of another type in first or second position (a `Select`, an `Image`...) keeps its usual display.
+
+### Other Details
+
+The fields declared after the last `Blocks` field are not part of the page being written: a date, documents, a list of questions. They go in a card of their own, "Other details", below the page. Short fields sit two by two.
 
 ### Sidebar
 
@@ -182,14 +187,22 @@ A dot marks a language whose translation is incomplete, and a field that is tran
 
 ## Saving
 
-### Saving by Hand
+### When Changes Are Saved
 
-The editor saves with the "Save" button, or with ⌘S (Mac) or Ctrl+S. Nothing is saved automatically. The header shows where the item stands:
+Once an item has been saved for the first time, its changes save themselves shortly after the editor stops typing, as long as the site does not change: the item is offline, or its model uses `HasRevisions`. The "Save" button then disappears from the header. It stays for:
+
+- a new item, until its first save;
+- a published item without `HasRevisions`, whose changes go straight to the site;
+- a module without publication, and a singleton.
+
+⌘S (Mac) or Ctrl+S saves at any time. When a field is refused, saving stops until it is corrected, and the button comes back. The header shows where the item stands:
 
 | Indicator | Meaning |
 | --- | --- |
 | "Not saved yet" | A new item, never saved |
 | "Unsaved changes" | The form has changed since the last save |
+| "Saving…" | The changes are being saved |
+| "Not saved: a field needs correcting" | A field was refused |
 | "Saved, not published" | Saved changes are waiting in the draft of a published item |
 | "Saved" | Everything is saved |
 

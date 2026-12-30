@@ -7,6 +7,7 @@
 - [Mise en page](#mise-en-page)
     - [Colonne du contenu](#colonne-du-contenu)
     - [Titre et chapeau](#titre-et-chapeau)
+    - [Autres informations](#autres-informations)
     - [Colonne de côté](#colonne-de-cote)
     - [Réglages des blocs](#reglages-des-blocs)
 - [Aider la saisie](#aider-la-saisie)
@@ -15,7 +16,7 @@
     - [Valeur par défaut](#valeur-par-defaut)
     - [Langues de saisie](#langues-de-saisie)
 - [Enregistrer](#enregistrer)
-    - [Enregistrer à la main](#enregistrer-a-la-main)
+    - [Quand les modifications sont enregistrées](#quand-les-modifications-sont-enregistrees)
     - [Comment les valeurs sont écrites](#comment-les-valeurs-sont-ecrites)
     - [Contenus publiés et brouillons](#contenus-publies-et-brouillons)
 - [Lecture seule](#lecture-seule)
@@ -95,6 +96,10 @@ return [
 ```
 
 Un champ d’un autre type en première ou en deuxième position (un `Select`, une `Image`…) garde son affichage habituel.
+
+### Autres informations
+
+Les champs déclarés après le dernier champ `Blocks` ne font pas partie de la page qu’on écrit : une date, des documents, une liste de questions. Ils vont dans une carte à part, « Autres informations », sous la page. Les champs courts s’y rangent deux par deux.
 
 ### Colonne de côté
 
@@ -182,14 +187,22 @@ Un point signale une langue dont la traduction est incomplète, et un champ trad
 
 ## Enregistrer
 
-### Enregistrer à la main
+### Quand les modifications sont enregistrées
 
-L’éditeur enregistre avec le bouton « Enregistrer », ou avec ⌘S (Mac) ou Ctrl+S. Rien n’est enregistré automatiquement. L’en-tête indique où en est le contenu :
+Une fois un contenu enregistré une première fois, ses modifications s’enregistrent toutes seules peu après que l’éditeur s’arrête d’écrire, tant que le site ne change pas : le contenu est hors ligne, ou son modèle utilise `HasRevisions`. Le bouton « Enregistrer » disparaît alors de l’en-tête. Il reste pour :
+
+- un nouveau contenu, jusqu’à son premier enregistrement ;
+- un contenu publié sans `HasRevisions`, dont les modifications vont directement sur le site ;
+- un module sans publication, et une page unique.
+
+⌘S (Mac) ou Ctrl+S enregistre à tout moment. Quand un champ est refusé, l’enregistrement s’arrête jusqu’à sa correction, et le bouton revient. L’en-tête indique où en est le contenu :
 
 | Indication | Signification |
 | --- | --- |
 | « Pas encore enregistré » | Un nouveau contenu, jamais enregistré |
 | « Modifications non enregistrées » | Le formulaire a changé depuis le dernier enregistrement |
+| « Enregistrement… » | Les modifications sont en cours d’enregistrement |
+| « Non enregistré : un champ est à corriger » | Un champ a été refusé |
 | « Enregistré, non publié » | Des modifications enregistrées attendent dans le brouillon d’un contenu publié |
 | « Enregistré » | Tout est enregistré |
 

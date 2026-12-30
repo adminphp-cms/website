@@ -104,14 +104,14 @@ Keep `$previewView` set: it is what makes the "Preview" button appear.
 
 The item passed to the view is an in-memory copy of the saved item, with the values of the form applied on top: pending draft and unsaved changes included. It is never saved. The values are not validated: an incomplete form can be previewed too.
 
-Fields are computed as they are on save: an address (`Slug`) left empty is generated from the title, just as it would be on save. The Eloquent relations that you load in the view read from the database, so they return the saved values.
+Fields are computed as they are on save: an address (`Slug`) left empty is generated from the title, just as it would be on save. The Eloquent relations that you load in the view read from the database, so they return the saved values, except two that follow the form: a `belongsTo` on the column of a field, such as the [media of an `Image` field](/docs/displaying-content#images), and those declared with [`relatedTo()`](/docs/relations#as-an-eloquent-relationship).
 
 ### Content That Was Never Saved
 
-The preview also works before the first save. The item is then a new model: `$item->exists` is `false`, and its primary key is `null`.
+The preview also works before the first save. The item is then a new model: `$item->exists` is `false`. A model with ULID or UUID keys receives a temporary key, which matches nothing in the database; otherwise its key is `null`.
 
 > [!WARNING]
-> A view that builds a URL from the item's key, `route('projects.edit', $project)` for example, fails on an item that was never saved. Test `$project->exists` first, or build the URL from the slug.
+> A view that builds a URL from the item's key, `route('projects.edit', $project)` for example, fails or leads nowhere on an item that was never saved. Test `$project->exists` first, or build the URL from the slug.
 
 ### Unsaved Blocks and Links
 
@@ -133,10 +133,11 @@ The preview is rendered in the input language chosen in the form: AdminPHP sets 
 
 ## In the Admin
 
-The "Preview" button in the form header opens the preview in full screen:
+The "Preview" button in the form header opens the preview beside the text, or in full screen on a narrow window:
 
 - it follows the form: each change updates it after a short delay, with "Updating…" displayed during the rendering;
 - the header reminds you that "Unsaved changes included" and shows the previewed language;
+- "Full screen" and "Show beside the text" switch from one to the other;
 - three buttons show the page at the width of a "Desktop", a "Tablet", or a "Mobile";
 - "Refresh" renders it again, and "Close preview" or the Esc key closes it.
 

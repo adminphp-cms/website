@@ -144,6 +144,17 @@ Text::make('rooms')->number(min: 1, max: 20, step: 1),
 Text::make('surface')->number(min: 0, step: 0.5),
 ```
 
+### Apparence dans un bloc
+
+Dans un [bloc](/docs/blocks), `appearance()` montre un texte proche de ce qu’en fait le site pendant qu’on l’écrit : un titre (`Heading`), un sous-titre (`Subheading`), une citation (`Quote`) ou une légende (`Caption`). La valeur reste un simple texte :
+
+```php
+use AdminPhp\Enums\TextAppearance;
+
+Text::make('quote')->multiline()->appearance(TextAppearance::Quote),
+Text::make('author')->appearance(TextAppearance::Caption),
+```
+
 ## Texte riche
 
 `RichText` est un éditeur de texte mis en forme : titres, gras, italique, listes, citations, liens. Il enregistre le document JSON de l’éditeur ; la colonne est un `json`, castée en `array` (ou traduite) :
@@ -369,12 +380,13 @@ Les lignes sont enregistrées en JSON, chacune avec son identifiant : `[['id' =>
 
 ## Blocs
 
-`Blocks` compose un contenu de vos propres blocs, à choisir parmi ceux que permet `allow()` :
+`Blocks` compose un contenu avec des blocs. Il propose par défaut un texte, une image et une citation, ou les blocs que liste `allow()` :
 
 ```php
 use AdminPhp\Fields\Blocks;
 
-Blocks::make('content')->allow([TextBlock::class, ImageBlock::class, QuoteBlock::class]),
+Blocks::make('content'),
+Blocks::make('content')->allow([...Blocks::DEFAULTS, GalleryBlock::class]),
 ```
 
 Le modèle utilise le trait `HasBlocks` ; les blocs sont enregistrés dans leur propre table, pas dans une colonne du modèle. Voir [Blocs](/docs/blocks).

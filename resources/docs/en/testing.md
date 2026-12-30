@@ -36,7 +36,7 @@ beforeEach(function () {
 });
 ```
 
-The factory creates an administrator. Its `editor()`, `invited()`, and `deactivated()` states cover the other cases.
+The factory creates an administrator. Its `editor()`, `invited()`, `deactivated()`, and `withTwoFactor()` states cover the other cases.
 
 ```php
 $this->actingAs(User::factory()->editor()->create(), app(AdminPhp::class)->guardName());
@@ -128,11 +128,15 @@ it('previews a project before it is saved', function () {
 
 ### Factories
 
-Give your models factories with a published state:
+Give your models factories using the `BuildsContent` trait: it adds the published state, the blocks, and the related content.
 
 ```php
+use AdminPhp\Factories\BuildsContent;
+
 class ProjectFactory extends Factory
 {
+    use BuildsContent;
+
     public function definition(): array
     {
         return [
@@ -140,16 +144,10 @@ class ProjectFactory extends Factory
             'slug' => fake()->unique()->slug(),
         ];
     }
-
-    public function published(): static
-    {
-        return $this->state(fn (): array => [
-            'status' => PublicationStatus::Published,
-            'published_at' => now(),
-        ]);
-    }
 }
 ```
+
+`adminphp:make:module Project --factory` generates one. All the states are in [Creating Content from Code](/docs/content-from-code#factories).
 
 ### Public Pages
 
@@ -169,10 +167,22 @@ If your views load their files with `@vite`, call `$this->withoutVite()` in the 
 
 ### Blocks
 
-The safest approach is to create the blocks through the API, as the admin does, and then check the page:
+To test a view, create the blocks with the factory:
 
 ```php
 it('renders the quote blocks of a project', function () {
+    Project::factory()->published()
+        ->withBlocks([['type' => 'quote', 'content' => ['quote' => 'Light comes first.', 'author' => 'Camille']]])
+        ->create(['slug' => 'lake-house']);
+
+    $this->get('/projects/lake-house')->assertSee('Light comes first.');
+});
+```
+
+To test the form as well, create them through the API, as the admin does:
+
+```php
+it('saves and renders the quote blocks of a project', function () {
     $id = $this->postJson('/admin/api/modules/project/items', [
         'title' => ['en' => 'Lake House'],
         'content' => [

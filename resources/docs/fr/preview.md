@@ -104,14 +104,14 @@ Gardez `$previewView` renseigné : c’est lui qui fait apparaître le bouton «
 
 Le contenu passé à la vue est une copie en mémoire du contenu enregistré, à laquelle s’ajoutent les valeurs du formulaire : brouillon en attente et modifications non enregistrées compris. Il n’est jamais enregistré. Les valeurs ne sont pas validées : un formulaire incomplet se prévisualise aussi.
 
-Les champs se calculent comme à l’enregistrement : une adresse (`Slug`) laissée vide est générée à partir du titre, comme elle le serait. Les relations Eloquent que vous chargez dans la vue lisent la base, donc les valeurs enregistrées.
+Les champs se calculent comme à l’enregistrement : une adresse (`Slug`) laissée vide est générée à partir du titre, comme elle le serait. Les relations Eloquent que vous chargez dans la vue lisent la base, donc les valeurs enregistrées, sauf deux qui suivent le formulaire : un `belongsTo` sur la colonne d’un champ, comme le [média d’un champ `Image`](/docs/displaying-content#images), et celles déclarées avec [`relatedTo()`](/docs/relations#en-relation-eloquent).
 
 ### Un contenu jamais enregistré
 
-L’aperçu marche aussi avant le premier enregistrement. Le contenu est alors un modèle neuf : `$item->exists` vaut `false`, et sa clé primaire est `null`.
+L’aperçu marche aussi avant le premier enregistrement. Le contenu est alors un modèle neuf : `$item->exists` vaut `false`. Un modèle à clés ULID ou UUID reçoit une clé temporaire, qui ne correspond à rien dans la base ; sinon, sa clé est `null`.
 
 > [!WARNING]
-> Une vue qui construit une adresse à partir de la clé du contenu, `route('projects.edit', $project)` par exemple, échoue sur un contenu jamais enregistré. Testez `$project->exists` avant, ou construisez l’adresse avec le slug.
+> Une vue qui construit une adresse à partir de la clé du contenu, `route('projects.edit', $project)` par exemple, échoue ou ne mène nulle part sur un contenu jamais enregistré. Testez `$project->exists` avant, ou construisez l’adresse avec le slug.
 
 ### Blocs et liens non enregistrés
 
@@ -133,10 +133,11 @@ L’aperçu est rendu dans la langue de saisie choisie dans le formulaire : Admi
 
 ## Dans l’admin
 
-Le bouton « Aperçu » de l’en-tête du formulaire ouvre l’aperçu en plein écran :
+Le bouton « Aperçu » de l’en-tête du formulaire ouvre l’aperçu à côté du texte, ou en plein écran dans une fenêtre étroite :
 
 - il suit le formulaire : chaque modification le met à jour après un court instant, avec « Mise à jour… » pendant le rendu ;
 - l’en-tête rappelle « Modifications non enregistrées comprises » et la langue prévisualisée ;
+- « Plein écran » et « Afficher à côté du texte » passent de l’un à l’autre ;
 - trois boutons montrent la page à la largeur d’un « Ordinateur », d’une « Tablette » ou d’un « Mobile » ;
 - « Actualiser » refait le rendu, « Fermer l’aperçu » ou la touche Échap le ferment.
 

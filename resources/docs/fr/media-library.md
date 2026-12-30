@@ -72,7 +72,7 @@ AdminPHP enregistre aussi son type MIME, son poids, les dimensions d’une image
 Le champ de recherche de la médiathèque filtre les fichiers sur leur nom d’origine, sans tenir compte des majuscules. Les fichiers sont classés du plus récent au plus ancien.
 
 > [!NOTE]
-> La page montre les 48 fichiers les plus récents qui correspondent à la recherche, et leur nombre total en titre. Pour retrouver un fichier plus ancien, cherchez-le par son nom.
+> La page montre d’abord les 48 fichiers les plus récents qui correspondent à la recherche, et leur nombre total en titre. « Afficher plus » charge les suivants.
 
 ## Les détails d’un fichier
 
@@ -192,7 +192,7 @@ Le disque doit être public pour que le site affiche les fichiers. Avec le disqu
 php artisan storage:link
 ```
 
-Pour ranger les fichiers sur un stockage objet, déclarez le disque dans `config/filesystems.php` et nommez-le dans votre `.env` :
+Pour ranger les fichiers sur un stockage objet, comme Amazon S3, déclarez le disque dans `config/filesystems.php` et nommez-le dans votre `.env`. [Déploiement](/docs/deployment#stockage-dans-le-cloud) donne un exemple complet :
 
 ```dotenv
 ADMINPHP_MEDIA_DISK=s3

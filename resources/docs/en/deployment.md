@@ -44,6 +44,8 @@ ADMINPHP_LOCALE=en
 ADMINPHP_MEDIA_DISK=public
 ADMINPHP_IMAGE_DRIVER=gd
 ADMINPHP_MEDIA_QUEUE=
+
+ADMINPHP_2FA_REQUIRED=false
 ```
 
 | Variable | Purpose |
@@ -55,6 +57,7 @@ ADMINPHP_MEDIA_QUEUE=
 | `ADMINPHP_MEDIA_DISK` | The media library's disk |
 | `ADMINPHP_IMAGE_DRIVER` | `gd` or `imagick` |
 | `ADMINPHP_MEDIA_QUEUE` | The queue connection for image copies |
+| `ADMINPHP_2FA_REQUIRED` | Who must use [two-factor authentication](/docs/two-factor): `false`, `admin`, or `true` |
 
 See [Configuration](/docs/configuration).
 
@@ -99,13 +102,38 @@ This folder must survive deployments: with a release-based deployment (Envoyer, 
 
 ### Cloud Storage
 
-On a platform without a persistent disk, or with several servers, use an S3 disk (or a compatible one):
+On a platform without a persistent disk, or with several servers, use Amazon S3 or a compatible service. Install its adapter first:
+
+```bash
+composer require league/flysystem-aws-s3-v3
+```
+
+Then add `visibility` to the `s3` disk of `config/filesystems.php`. The site shows the files at their own address: without it, they are uploaded as private and the images do not load.
+
+```php
+'s3' => [
+    // …
+    'visibility' => 'public',
+    'throw' => true, // The reason of a failure goes to the logs
+],
+```
+
+The bucket must accept public ACLs. For example, for [Exoscale](https://www.exoscale.com/object-storage/), with a bucket `my-site` in the zone `ch-gva-2`:
 
 ```dotenv
 ADMINPHP_MEDIA_DISK=s3
+AWS_ACCESS_KEY_ID=…
+AWS_SECRET_ACCESS_KEY=…
+AWS_DEFAULT_REGION=ch-gva-2
+AWS_BUCKET=my-site
+AWS_ENDPOINT=https://sos-ch-gva-2.exo.io
+AWS_URL=https://my-site.sos-ch-gva-2.exo.io
 ```
 
-The disk must provide public URLs: set its `url` in `config/filesystems.php` and make the files publicly readable.
+When the disk refuses a file, the editor sees an error and nothing is added to the media library. When it refuses a responsive copy, the site shows the original: once the disk works, run `php artisan adminphp:media:regenerate`.
+
+> [!NOTE]
+> If a compatible service refuses the checksums that recent AWS SDKs add to every upload, also set `'request_checksum_calculation' => 'when_required'` and `'response_checksum_validation' => 'when_required'` on the disk.
 
 ### Image Processing
 

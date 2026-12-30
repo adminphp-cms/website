@@ -144,6 +144,17 @@ Text::make('rooms')->number(min: 1, max: 20, step: 1),
 Text::make('surface')->number(min: 0, step: 0.5),
 ```
 
+### Appearance in a Block
+
+In a [block](/docs/blocks), `appearance()` draws a text close to what the site makes of it while it is written: a `Heading`, a `Subheading`, a `Quote`, or a `Caption`. The value stays a plain text:
+
+```php
+use AdminPhp\Enums\TextAppearance;
+
+Text::make('quote')->multiline()->appearance(TextAppearance::Quote),
+Text::make('author')->appearance(TextAppearance::Caption),
+```
+
 ## Rich Text
 
 `RichText` is a formatted text editor: headings, bold, italic, lists, quotes, links. It saves the editor's JSON document; the column is a `json` column, cast to `array` (or translated):
@@ -369,12 +380,13 @@ The rows are saved as JSON, each with its identifier: `[['id' => '01J…', 'ques
 
 ## Blocks
 
-`Blocks` composes an item from your own blocks, chosen among those allowed by `allow()`:
+`Blocks` composes an item from blocks. It offers a text, an image, and a quote by default, or the blocks listed by `allow()`:
 
 ```php
 use AdminPhp\Fields\Blocks;
 
-Blocks::make('content')->allow([TextBlock::class, ImageBlock::class, QuoteBlock::class]),
+Blocks::make('content'),
+Blocks::make('content')->allow([...Blocks::DEFAULTS, GalleryBlock::class]),
 ```
 
 The model uses the `HasBlocks` trait; the blocks are saved in their own table, not in a column of the model. See [Blocks](/docs/blocks).
