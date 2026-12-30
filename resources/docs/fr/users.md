@@ -209,6 +209,7 @@ Chaque utilisateur, éditeur ou administrateur, gère son propre compte depuis s
 - **Profil** : nom et e-mail de connexion. Changer l’e-mail demande le mot de passe actuel.
 - **Apparence** : le thème de l’admin, « Système », « Clair » ou « Sombre ». Ce choix est propre au navigateur.
 - **Mot de passe** : mot de passe actuel, nouveau mot de passe (8 caractères minimum) et confirmation. Les cookies « Rester connecté » des autres navigateurs ne valent plus rien : ils devront se reconnecter.
+- **Assistants IA** : les clés qui permettent à Claude, Codex ou un autre assistant de travailler avec le compte. Cette carte n’apparaît que si le [serveur MCP](/docs/mcp) est installé.
 
 ## Restreindre l’accès à l’admin
 

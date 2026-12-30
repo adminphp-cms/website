@@ -24,6 +24,7 @@
     - [Queue](#queue)
 - [Edit Locks](#edit-locks)
 - [Blocks](#blocks)
+- [AI Assistants](#ai-assistants)
 
 ## Introduction
 
@@ -58,6 +59,10 @@ The package's file is merged with yours: a key missing from your file keeps its 
 | `media.queue` | `ADMINPHP_MEDIA_QUEUE` | `null` (the default connection) |
 | `locks.ttl` | | `120` (seconds) |
 | `blocks.views` | | `'blocks'` |
+| `mcp.enabled` | `ADMINPHP_MCP` | `true` |
+| `mcp.path` | | `'mcp'` |
+| `mcp.middleware` | | `['throttle:60,1']` |
+| `mcp.dev_server` | `ADMINPHP_MCP_DEV` | `true` when the environment is `local` |
 
 ## Admin Address
 
@@ -307,3 +312,23 @@ See [Edit Locks](/docs/locks).
 ```
 
 With `'views' => 'site.blocks'`, the view of a `quote` block is `resources/views/site/blocks/quote.blade.php`. See [Blocks](/docs/blocks).
+
+## AI Assistants
+
+With `laravel/mcp` installed, `mcp` sets the servers that AI assistants connect to:
+
+```php
+'mcp' => [
+    'enabled' => env('ADMINPHP_MCP', true),
+    'path' => 'mcp',
+    'middleware' => ['throttle:60,1'],
+    'dev_server' => env('ADMINPHP_MCP_DEV', env('APP_ENV') === 'local'),
+],
+```
+
+- `enabled` turns both servers on. With `ADMINPHP_MCP=false`, they no longer exist, and the "AI assistants" card disappears from "My account".
+- `path` is the address of the content server, under the admin's: `/admin/mcp`.
+- `middleware` applies to this server before the key is checked. By default, it accepts 60 requests per minute.
+- `dev_server` turns on the development server, in the `local` environment only by default.
+
+See [AI Assistants (MCP)](/docs/mcp).

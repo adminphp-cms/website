@@ -3,6 +3,7 @@
 - [Introduction](#introduction)
 - [adminphp:install](#adminphpinstall)
 - [adminphp:user](#adminphpuser)
+- [adminphp:token](#adminphptoken)
 - [adminphp:make:module](#adminphpmakemodule)
     - [Module de base](#module-de-base)
     - [Options](#options)
@@ -19,6 +20,7 @@ AdminPHP ajoute ces commandes à Artisan :
 | --- | --- |
 | `adminphp:install` | Publie la configuration, les migrations, `routes/adminphp.php` et les fichiers de l’admin, puis lance les migrations |
 | `adminphp:user` | Crée un compte de l’admin, ou change le mot de passe et le rôle d’un compte existant |
+| `adminphp:token` | Crée ou révoque les clés d’accès des assistants IA |
 | `adminphp:make:module` | Crée un module avec son modèle et sa migration, déclaré dans `routes/adminphp.php` |
 | `adminphp:make:block` | Crée un bloc |
 | `adminphp:media:regenerate` | Refait les copies responsives des images |
@@ -65,6 +67,23 @@ php artisan adminphp:user camille@exemple.ch --name="Camille Martin" --role=edit
 | `--role=` | `admin` (par défaut pour un nouveau compte) ou `editor` |
 
 Ce qui manque est demandé. Avec l’adresse d’un compte existant, la commande change son mot de passe, et son rôle si `--role` est donné. Voir [Utilisateurs et rôles](/docs/users).
+
+## adminphp:token
+
+```bash
+php artisan adminphp:token camille@atelier-lumen.ch --name="Claude Code" --days=30 --write
+```
+
+Crée une clé d’accès avec laquelle un assistant IA agit au nom de cet utilisateur de l’admin, et l’affiche une seule fois.
+
+| Option | Effet |
+| --- | --- |
+| `--name` | Le nom de la clé, `MCP` par défaut |
+| `--days` | Sa durée de validité : 30, 90 (par défaut) ou 365 jours |
+| `--write` | Laisse l’assistant modifier les contenus ; sans elle, la clé est en lecture seule |
+| `--revoke` | Supprime les clés de l’utilisateur au lieu d’en créer une ; avec `--name`, seulement celles de ce nom |
+
+Voir [Assistants IA (MCP)](/docs/mcp).
 
 ## adminphp:make:module
 

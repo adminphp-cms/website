@@ -209,6 +209,7 @@ Each user, editor or administrator, manages their own account from their name at
 - **Profile**: name and login email. Changing the email requires the current password.
 - **Appearance**: the admin theme, "System", "Light", or "Dark". This choice is specific to the browser.
 - **Password**: current password, new password (8 characters minimum), and confirmation. The "Stay logged in" cookies of the other browsers become worthless: they will have to log in again.
+- **AI assistants**: the keys that let Claude, Codex, or another assistant work with the account. This card shows only when the [MCP server](/docs/mcp) is installed.
 
 ## Restricting Access to the Admin
 
