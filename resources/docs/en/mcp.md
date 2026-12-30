@@ -12,16 +12,20 @@
     - [OpenAI](#openai)
     - [Google](#google)
     - [Mistral](#mistral)
+    - [Cursor](#cursor)
     - [Another Client](#another-client)
 - [What an Assistant Can Do](#what-an-assistant-can-do)
     - [Reading](#reading)
     - [Writing](#writing)
+    - [Rich Text in Markdown](#rich-text-in-markdown)
+    - [Images From the Web](#images-from-the-web)
     - [What Protects Your Site](#what-protects-your-site)
     - [What It Cannot Do](#what-it-cannot-do)
 - [The Development Server](#the-development-server)
     - [Connecting Your Code Assistant](#connecting-your-code-assistant)
     - [Its Tools](#its-tools)
     - [Creating a Module](#creating-a-module)
+    - [Laravel Boost](#laravel-boost)
 - [Configuration](#configuration)
 
 ## Introduction
@@ -148,6 +152,23 @@ headers = { Authorization = "Bearer YOUR_KEY" }
 
 In Le Chat, an administrator of the workspace adds a custom MCP connector with the server address, then pastes the key only as the Bearer token.
 
+### Cursor
+
+Cursor, like other clients configured with a JSON file, takes the address and the header:
+
+```json
+{
+    "mcpServers": {
+        "atelier-lumen": {
+            "url": "https://atelier-lumen.ch/admin/mcp",
+            "headers": {
+                "Authorization": "Bearer YOUR_KEY"
+            }
+        }
+    }
+}
+```
+
 ### Another Client
 
 Any MCP client that supports the HTTP transport and custom headers works: give it the server address and the `Authorization: Bearer YOUR_KEY` header.
@@ -184,13 +205,22 @@ With a key that allows writing:
 | `upload-media` | Adds an image or a document from a public web address |
 | `update-settings` | Changes the site settings, for administrators |
 
-The assistant writes [rich text](/docs/rich-text) as Markdown; AdminPHP converts it.
+The values follow the fields of the module, and the fields left out do not change.
+
+### Rich Text in Markdown
+
+An assistant writes [rich text](/docs/rich-text) in Markdown. AdminPHP turns it into the document the editor stores, within the toolbar of the field: a heading becomes a paragraph when the field offers no headings, and a format the toolbar lacks keeps only its text. This also works in repeaters and in the fields of blocks.
+
+### Images From the Web
+
+`upload-media` adds a file found at a public address to the [media library](/docs/media-library), with the same checks as an upload: accepted types and maximum size. The server refuses the addresses of your own network (`127.0.0.1`, `10.0.0.0/8`, cloud metadata...), even when reached through a redirect.
 
 ### What Protects Your Site
 
 - In a publishable module, a new item stays a draft until it is [published](/docs/publishing).
 - In a module [with revisions](/docs/drafts-and-revisions), changing a published item prepares a draft: the site does not change until it is published.
 - Without revisions, changing a published item changes the site at once. The server first asks the assistant to confirm it with you.
+- The rules of the form apply: the assistant receives the same error messages as an editor.
 - An item that someone else is [editing in the admin](/docs/locks) cannot be changed.
 - In modules with revisions, the history and the dashboard show the name of the key next to the changes made with it.
 
@@ -243,6 +273,14 @@ php artisan migrate
 
 > [!NOTE]
 > A publishable module is generated with a title and an address (`slug`). Say so if your content has no page of its own, so that the assistant removes them. The server sees a new module only after a restart: reconnect it before asking the assistant to check its work.
+
+### Laravel Boost
+
+AdminPHP ships guidelines and an `adminphp-development` skill for [Laravel Boost](https://github.com/laravel/boost). They teach your code assistant to declare modules, fields, and blocks, and to display their content on the site. Boost installs them with the others:
+
+```bash
+php artisan boost:install
+```
 
 ## Configuration
 
