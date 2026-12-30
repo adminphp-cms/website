@@ -4,6 +4,8 @@
 - [The Browser Field](#the-browser-field)
 - [Preparing the Model](#preparing-the-model)
 - [Reading Related Content](#reading-related-content)
+    - [As an Eloquent Relationship](#as-an-eloquent-relationship)
+    - [Several Modules in One Field](#several-modules-in-one-field)
     - [Offline Content](#offline-content)
     - [All Link Rows](#all-link-rows)
 - [In Blocks, Repeaters, and Settings](#in-blocks-repeaters-and-settings)
@@ -75,6 +77,45 @@ $target = $menuLink->related('target')->first();
 
 Items from several modules arrive mixed together, in the chosen order: tell them apart by their class.
 
+### As an Eloquent Relationship
+
+`related()` queries on every call. To eager load the items of a list, or to filter on them, declare the field as a relationship with `relatedTo()`, giving the model and the name of the field:
+
+```php
+use AdminPhp\Concerns\HasRelated;
+use Illuminate\Database\Eloquent\Relations\MorphToMany;
+
+class Project extends Model
+{
+    use HasRelated;
+
+    public function relatedProjects(): MorphToMany
+    {
+        return $this->relatedTo(Project::class, 'related_projects');
+    }
+}
+```
+
+```php
+Project::query()->published()->with('relatedProjects')->get();
+Project::query()->whereHas('relatedProjects', fn ($query) => $query->whereKey($project))->get();
+```
+
+It keeps the chosen order and leaves out what is not online, in `whereHas()` too, unless you declare it with `onlyPublished: false`. It is read only: `attach()`, `sync()`, and the like throw a `LogicException`, since the admin writes the choices.
+
+### Several Modules in One Field
+
+A relationship gives one model. When a field offers several modules, such as the target of a menu link, eager load `relatedItems.related`: `related()` then makes no query.
+
+```php
+$links = MenuLink::query()->published()->with('relatedItems.related')->get();
+
+$links->first()->related('target')->first(); // A page, an article…
+```
+
+> [!NOTE]
+> Once `relatedItems` is loaded, `related()` reads it. If your code changes the links afterward, reload it with `$menuLink->load('relatedItems.related')`.
+
 ### Offline Content
 
 By default, `related()` returns only the items the site can show: those of a publishable model must be online. Deleted items are ignored. To get them all:
@@ -127,7 +168,7 @@ $featured = Related::resolve(app(AdminPhp::class)->setting('featured_projects') 
 
 ## Preview
 
-In the [preview](/docs/preview), `related()` returns the items chosen in the form, even if unsaved: the view has nothing special to do.
+In the [preview](/docs/preview), `related()` and the relationships declared with `relatedTo()` return the items chosen in the form, even if unsaved: the view has nothing special to do.
 
 ## Deleting Linked Content
 

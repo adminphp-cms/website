@@ -73,6 +73,8 @@ Each user creates their keys on the "My account" page, in the "AI assistants" ca
 4. check "Allow writing" if the assistant must change content;
 5. click "Create a key".
 
+If you use [two-factor authentication](/docs/two-factor#access-keys-of-ai-assistants), a code is asked too: the key opens your account without one.
+
 The admin then shows the setting to copy for the chosen assistant, with the key in it.
 
 > [!WARNING]
@@ -84,7 +86,7 @@ A key is read only by default: the assistant does not see the writing tools, and
 
 ### Expiration and Revocation
 
-Every key expires. The card lists yours with their rights, expiration date, and last use. "Revoke" deletes a key: the assistant using it loses access at once. The keys of a [deactivated](/docs/users#deactivating-a-user) user are refused too.
+Every key expires. The card lists yours with their rights, expiration date, and last use. "Revoke" deletes a key: the assistant using it loses access at once. The keys of a [deactivated](/docs/users#deactivating-a-user) user are refused too, as are those of a user who has not turned on [two-factor authentication](/docs/two-factor#access-keys-of-ai-assistants) when the site requires it.
 
 ### From the Command Line
 

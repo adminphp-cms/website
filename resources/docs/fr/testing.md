@@ -36,7 +36,7 @@ beforeEach(function () {
 });
 ```
 
-La factory crée un administrateur ; ses états `editor()`, `invited()` et `deactivated()` donnent les autres cas.
+La factory crée un administrateur ; ses états `editor()`, `invited()`, `deactivated()` et `withTwoFactor()` donnent les autres cas.
 
 ```php
 $this->actingAs(User::factory()->editor()->create(), app(AdminPhp::class)->guardName());
@@ -128,11 +128,15 @@ it('previews a project before it is saved', function () {
 
 ### Factories
 
-Donnez à vos modèles des factories avec un état publié :
+Donnez à vos modèles des factories avec le trait `BuildsContent` : il ajoute l’état publié, les blocs et les contenus liés.
 
 ```php
+use AdminPhp\Factories\BuildsContent;
+
 class ProjectFactory extends Factory
 {
+    use BuildsContent;
+
     public function definition(): array
     {
         return [
@@ -140,16 +144,10 @@ class ProjectFactory extends Factory
             'slug' => fake()->unique()->slug(),
         ];
     }
-
-    public function published(): static
-    {
-        return $this->state(fn (): array => [
-            'status' => PublicationStatus::Published,
-            'published_at' => now(),
-        ]);
-    }
 }
 ```
+
+`adminphp:make:module Project --factory` en génère une. Tous les états sont dans [Créer des contenus par le code](/docs/content-from-code#les-factories).
 
 ### Pages publiques
 
@@ -169,10 +167,22 @@ Si vos vues chargent leurs fichiers avec `@vite`, appelez `$this->withoutVite()`
 
 ### Blocs
 
-Le plus sûr est de créer les blocs par l’API, comme le fait l’admin, puis de vérifier la page :
+Pour tester une vue, créez les blocs avec la factory :
 
 ```php
 it('renders the quote blocks of a project', function () {
+    Project::factory()->published()
+        ->withBlocks([['type' => 'quote', 'content' => ['quote' => 'La lumière d’abord.', 'author' => 'Camille']]])
+        ->create(['slug' => 'maison-du-lac']);
+
+    $this->get('/projets/maison-du-lac')->assertSee('La lumière d’abord.');
+});
+```
+
+Pour tester aussi le formulaire, créez-les par l’API, comme le fait l’admin :
+
+```php
+it('saves and renders the quote blocks of a project', function () {
     $id = $this->postJson('/admin/api/modules/project/items', [
         'title' => ['fr' => 'Maison du lac'],
         'content' => [

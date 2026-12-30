@@ -72,7 +72,7 @@ AdminPHP also stores its MIME type, its size, the dimensions of an image, and th
 The search field of the media library filters files by their original name, ignoring case. Files are sorted from newest to oldest.
 
 > [!NOTE]
-> The page shows the 48 most recent files that match the search, and their total number in the title. To find an older file, search for it by name.
+> The page first shows the 48 most recent files that match the search, and their total number in the title. "Show more" loads the following ones.
 
 ## File Details
 
@@ -192,7 +192,7 @@ The disk must be public for the site to display the files. With the Laravel `pub
 php artisan storage:link
 ```
 
-To store files on object storage, declare the disk in `config/filesystems.php` and name it in your `.env`:
+To store files on object storage, such as Amazon S3, declare the disk in `config/filesystems.php` and name it in your `.env`. [Deployment](/docs/deployment#cloud-storage) gives a complete example:
 
 ```dotenv
 ADMINPHP_MEDIA_DISK=s3

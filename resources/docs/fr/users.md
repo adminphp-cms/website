@@ -63,6 +63,7 @@ Les utilisateurs vivent dans la table `adminphp_users` (avec le préfixe `table_
 | `password` | Mot de passe haché, `null` tant qu’un invité ne l’a pas choisi |
 | `role` | `admin` ou `editor` (enum `AdminPhp\Enums\UserRole`) |
 | `remember_token` | Jeton de « Rester connecté » |
+| `two_factor_secret`, `two_factor_recovery_codes`, `two_factor_last_step`, `two_factor_enabled_at` | [Double authentification](/docs/two-factor) : le secret et les codes de secours sont chiffrés |
 | `last_login_at` | Dernière connexion |
 | `deactivated_at` | Date de désactivation, `null` pour un compte actif |
 
@@ -120,7 +121,7 @@ $user->isActive();  // Pas désactivé
 
 ## Créer un utilisateur en ligne de commande
 
-La commande `adminphp:user` crée un utilisateur. Sans argument, elle demande l’e-mail, le nom et le mot de passe (8 caractères minimum). Un nouvel utilisateur est administrateur par défaut :
+La commande `adminphp:user` crée un utilisateur. Sans argument, elle demande l’e-mail, le nom et le mot de passe (8 caractères minimum, sauf dans l’environnement `local`, où tout mot de passe convient). Un nouvel utilisateur est administrateur par défaut :
 
 ```bash
 php artisan adminphp:user
@@ -151,7 +152,7 @@ php artisan adminphp:user claire@atelier-morel.fr --password="nouveau-mot-de-pas
 
 ## La page Utilisateurs
 
-Les administrateurs gèrent les autres utilisateurs depuis « Administration » › « Utilisateurs ». La liste montre le nom, l’e-mail, le rôle, le statut (« Actif », « Invitation envoyée » ou « Désactivé ») et la dernière connexion de chacun, avec un champ de recherche. Votre propre ligne porte le badge « Vous ».
+Les administrateurs gèrent les autres utilisateurs depuis « Administration » › « Utilisateurs ». La liste montre le nom, l’e-mail, le rôle, le statut (« Actif », « Invitation envoyée » ou « Désactivé ») et la dernière connexion de chacun, avec un champ de recherche. Votre propre ligne porte le badge « Vous », et un badge « 2FA » signale les utilisateurs de la [double authentification](/docs/two-factor).
 
 ### Inviter un utilisateur
 
@@ -181,6 +182,8 @@ L’e-mail d’invitation indique la durée en jours. Un lien expiré affiche «
 
 Cliquez sur un utilisateur pour changer son nom, son e-mail ou son rôle. Personne ne peut changer son propre rôle : un administrateur ne peut pas se retirer ses droits par erreur.
 
+Pour un utilisateur qui a perdu son téléphone et ses codes de secours, « Réinitialiser » désactive sa [double authentification](/docs/two-factor#un-telephone-perdu). Votre propre mot de passe vous est demandé.
+
 Il n’y a pas de suppression d’utilisateur : un compte qui ne doit plus servir se désactive. Ainsi, son nom reste attaché aux versions et aux médias qu’il a créés.
 
 ### Désactiver un utilisateur
@@ -200,6 +203,10 @@ La page de connexion demande l’e-mail et le mot de passe, avec une case « Res
 
 Le lien « Mot de passe oublié ? » envoie un e-mail avec un lien pour choisir un nouveau mot de passe. La réponse est la même que l’adresse ait un compte ou non, pour ne pas révéler qui a accès à l’admin. Choisir le nouveau mot de passe connecte l’utilisateur, et invalide les cookies « Rester connecté » de ses autres navigateurs.
 
+Les utilisateurs de la [double authentification](/docs/two-factor) entrent ensuite un code, après le mot de passe comme après en avoir choisi un nouveau.
+
+Quand une session expire pendant que quelqu’un écrit, l’admin redemande le mot de passe par-dessus la page : rien de ce qui était écrit n’est perdu.
+
 Les demandes de lien sont limitées à 5 par minute, les changements de mot de passe à 10 par minute.
 
 ## La page Mon compte
@@ -209,6 +216,7 @@ Chaque utilisateur, éditeur ou administrateur, gère son propre compte depuis s
 - **Profil** : nom et e-mail de connexion. Changer l’e-mail demande le mot de passe actuel.
 - **Apparence** : le thème de l’admin, « Système », « Clair » ou « Sombre ». Ce choix est propre au navigateur.
 - **Mot de passe** : mot de passe actuel, nouveau mot de passe (8 caractères minimum) et confirmation. Les cookies « Rester connecté » des autres navigateurs ne valent plus rien : ils devront se reconnecter.
+- **Double authentification** : un code du téléphone de l’utilisateur après le mot de passe. Voir [Double authentification](/docs/two-factor).
 - **Assistants IA** : les clés qui permettent à Claude, Codex ou un autre assistant de travailler avec le compte. Cette carte n’apparaît que si le [serveur MCP](/docs/mcp) est installé.
 
 ## Restreindre l’accès à l’admin
@@ -231,12 +239,13 @@ Le chemin de l’admin, son domaine et ses middlewares se règlent aussi dans `c
 
 ## Les e-mails
 
-AdminPHP envoie deux e-mails, sous forme de notifications Laravel par le canal `mail` :
+AdminPHP envoie trois sortes d’e-mails, sous forme de notifications Laravel par le canal `mail` :
 
 | Notification | Envoyée quand |
 | --- | --- |
 | `AdminPhp\Notifications\InvitationNotification` | Un administrateur invite quelqu’un, ou renvoie une invitation |
 | `AdminPhp\Notifications\ResetPasswordNotification` | Quelqu’un demande un lien « mot de passe oublié » |
+| `AdminPhp\Notifications\TwoFactorNotification` | La double authentification d’un utilisateur change, ou un code de secours a servi |
 
 Ils partent avec la configuration mail de votre application (`MAIL_MAILER`, `MAIL_FROM_ADDRESS`…), et le nom du site dans l’objet de l’invitation vient de `APP_NAME`. Leurs liens mènent à l’admin, à l’adresse de `APP_URL` : vérifiez-la en production.
 
@@ -286,6 +295,7 @@ $admin = User::factory()->create();                     // Administrateur, mot d
 $editor = User::factory()->editor()->create();
 $invited = User::factory()->invited()->create();        // Sans mot de passe
 $former = User::factory()->deactivated()->create();
+$protected = User::factory()->withTwoFactor()->create(); // Un code lui est demandé
 ```
 
 Ses méthodes :
@@ -294,6 +304,8 @@ Ses méthodes :
 | --- | --- |
 | `isAdmin()` | L’utilisateur a le rôle administrateur |
 | `isActive()` | L’utilisateur n’est pas désactivé |
+| `hasTwoFactor()` | L’utilisateur a activé la double authentification |
+| `mustTurnOnTwoFactor()` | Le site l’exige de l’utilisateur, qui ne l’a pas encore activée |
 | `hasPendingInvitation()` | L’utilisateur n’a pas encore choisi de mot de passe |
 | `deactivate()` | Désactive le compte et invalide ses cookies « Rester connecté » |
 | `activate()` | Réactive le compte |

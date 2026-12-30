@@ -13,6 +13,7 @@
 - [Menus](#menus)
 - [Réglages](#reglages)
 - [Titre et description de la page](#titre-et-description-de-la-page)
+- [Lien de modification](#lien-de-modification)
 
 ## Introduction
 
@@ -84,22 +85,23 @@ Voir [Traductions](/docs/translations).
 
 ## Images
 
-Un champ `Image` enregistre l’identifiant de son média. Ajoutez une méthode au modèle pour le charger :
+Un champ `Image` enregistre l’identifiant de son média dans sa colonne. Déclarez une relation ordinaire, sous un autre nom que la colonne :
 
 ```php
 use AdminPhp\Models\Media;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-public function coverMedia(): ?Media
+public function coverMedia(): BelongsTo
 {
-    return $this->cover !== null ? Media::query()->find($this->cover) : null;
+    return $this->belongsTo(Media::class, 'cover');
 }
 ```
 
 ```blade
-@if ($cover = $project->coverMedia())
-    <x-adminphp::image :media="$cover" :alt="$project->title" sizes="(min-width: 1024px) 50vw, 100vw" class="aspect-[4/3] w-full object-cover" />
-@endif
+<x-adminphp::image :media="$project->coverMedia" :alt="$project->title" sizes="(min-width: 1024px) 50vw, 100vw" class="aspect-[4/3] w-full object-cover" />
 ```
+
+Le composant n’affiche rien sans image. Dans une liste, chargez les couvertures avec les contenus : `Project::query()->published()->with('coverMedia')->get()`. La relation marche aussi dans l’[aperçu](/docs/preview), avec l’image choisie dans le formulaire.
 
 Voir [Images responsives](/docs/images) et [Point focal](/docs/focal-point).
 
@@ -127,7 +129,7 @@ Voir [Texte riche](/docs/rich-text).
 @endforeach
 ```
 
-Voir [Liens entre contenus](/docs/relations).
+Pour les charger avec une liste, déclarez-les comme une relation. Voir [Liens entre contenus](/docs/relations).
 
 ## Menus
 
@@ -163,3 +165,26 @@ Pour des valeurs propres au référencement, ajoutez des champs dans la colonne 
 Text::make('meta_title')->label('Titre pour les moteurs de recherche')->translatable()->maxLength(60)->inSidebar(),
 Text::make('meta_description')->label('Description pour les moteurs de recherche')->multiline()->translatable()->inSidebar(),
 ```
+
+## Lien de modification
+
+`<x-adminphp::edit-link>` relie une page du site au formulaire de son contenu dans l’admin. Seuls les utilisateurs connectés à l’admin le voient. Il n’affiche rien aux visiteurs, ni pour un modèle sans module :
+
+```blade
+<x-adminphp::edit-link :item="$project" class="edit-button" target="_blank" />
+```
+
+Le lien vient sans style, et dit « Modifier dans l’admin », dans la [langue de l’admin](/docs/admin-language). Le contenu du composant remplace ce texte.
+
+Pour votre propre balisage, `AdminPhp` donne l’adresse, `null` pour un modèle sans module, et dit s’il faut la montrer :
+
+```blade
+@inject('adminPhp', 'AdminPhp\AdminPhp')
+
+@if ($adminPhp->canAccess(request()) && $url = $adminPhp->editUrl($project))
+    <a href="{{ $url }}">Modifier ce projet</a>
+@endif
+```
+
+> [!WARNING]
+> N’incluez pas ce lien dans des pages mises en cache pour tous les visiteurs : tous recevraient la version de la personne qui a rempli le cache.

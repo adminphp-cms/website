@@ -14,6 +14,7 @@
 - [Authentification](#authentification)
     - [Guard](#guard)
     - [Mots de passe et invitations](#mots-de-passe-et-invitations)
+    - [Double authentification](#double-authentification)
     - [Restreindre l’accès](#restreindre-lacces)
 - [Tables](#tables)
 - [Médiathèque](#mediatheque)
@@ -45,6 +46,7 @@ Le fichier du package est fusionné avec le vôtre : une clé absente de votre f
 | `guard` | | `'adminphp'` |
 | `passwords.reset_expire` | | `60` (minutes) |
 | `passwords.invitation_expire` | | `60 * 24 * 7` (minutes, 7 jours) |
+| `two_factor.required` | `ADMINPHP_2FA_REQUIRED` | `false` |
 | `locales` | | `['fr', 'en']` |
 | `table_prefix` | | `'adminphp_'` |
 | `media.disk` | `ADMINPHP_MEDIA_DISK` | `'public'` |
@@ -173,6 +175,16 @@ AdminPHP ajoute lui-même ce guard à la configuration `auth`, avec le provider 
 ```
 
 Les deux liens utilisent la table `adminphp_password_reset_tokens`. Voir [Utilisateurs et rôles](/docs/users).
+
+### Double authentification
+
+`two_factor.required` dit qui doit activer la double authentification : personne (`false`), les administrateurs (`'admin'`) ou tout le monde (`true`). Ceux qui ne l’ont pas encore fait n’accèdent qu’à la page pour l’activer.
+
+```dotenv
+ADMINPHP_2FA_REQUIRED=admin
+```
+
+Lancez les migrations avant de la rendre obligatoire. Voir [Double authentification](/docs/two-factor).
 
 ### Restreindre l’accès
 

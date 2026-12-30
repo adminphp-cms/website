@@ -78,7 +78,7 @@ La macro ajoute aussi un index sur `status`, `publish_start_at` et `publish_end_
 
 ### Publier un contenu
 
-« Enregistrer » garde un contenu hors ligne. « Publier », à côté, le met en ligne avec les modifications du formulaire, enregistrées ou non. Sur un nouveau contenu, « Publier » l’enregistre puis le publie.
+Un contenu hors ligne s’enregistre tout seul pendant que vous écrivez (voir [Formulaires](/docs/forms#quand-les-modifications-sont-enregistrees)), et reste hors ligne. « Publier » le met en ligne avec les modifications du formulaire, enregistrées ou non. Sur un nouveau contenu, « Publier » l’enregistre puis le publie.
 
 Avant de publier, AdminPHP valide le contenu en entier : un contenu dont un champ obligatoire est vide, ou dont une valeur n’est plus valide, n’est pas publié, et les champs à corriger s’affichent.
 
@@ -110,7 +110,7 @@ Le bouton « Dépublier » de la carte « Publication », après confirmation, r
 Ce que fait « Enregistrer » (ou ⌘/Ctrl+S) sur un contenu publié dépend du modèle :
 
 - sans `HasRevisions`, les modifications sont enregistrées sur le contenu, et le site les montre tout de suite ;
-- avec `HasRevisions`, elles attendent dans un brouillon, et le site garde la version publiée jusqu’à « Publier les modifications ».
+- avec `HasRevisions`, elles s’enregistrent pendant que vous écrivez et attendent dans un brouillon, et le site garde la version publiée jusqu’à « Publier les modifications ».
 
 Voir [Brouillons et versions](/docs/drafts-and-revisions).
 

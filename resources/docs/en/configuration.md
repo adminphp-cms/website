@@ -14,6 +14,7 @@
 - [Authentication](#authentication)
     - [Guard](#guard)
     - [Passwords and Invitations](#passwords-and-invitations)
+    - [Two-Factor Authentication](#two-factor-authentication)
     - [Restricting Access](#restricting-access)
 - [Tables](#tables)
 - [Media Library](#media-library)
@@ -45,6 +46,7 @@ The package's file is merged with yours: a key missing from your file keeps its 
 | `guard` | | `'adminphp'` |
 | `passwords.reset_expire` | | `60` (minutes) |
 | `passwords.invitation_expire` | | `60 * 24 * 7` (minutes, 7 days) |
+| `two_factor.required` | `ADMINPHP_2FA_REQUIRED` | `false` |
 | `locales` | | `['fr', 'en']` |
 | `table_prefix` | | `'adminphp_'` |
 | `media.disk` | `ADMINPHP_MEDIA_DISK` | `'public'` |
@@ -173,6 +175,16 @@ AdminPHP adds this guard to the `auth` configuration itself, with the `adminphp_
 ```
 
 Both links use the `adminphp_password_reset_tokens` table. See [Users and Roles](/docs/users).
+
+### Two-Factor Authentication
+
+`two_factor.required` says who must turn on two-factor authentication: nobody (`false`), administrators (`'admin'`), or everybody (`true`). Those who have not done so yet reach only the page to turn it on.
+
+```dotenv
+ADMINPHP_2FA_REQUIRED=admin
+```
+
+Run the migrations before requiring it. See [Two-Factor Authentication](/docs/two-factor).
 
 ### Restricting Access
 

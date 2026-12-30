@@ -271,7 +271,7 @@ The labels are written in the admin language (`Title` and `Address` in English, 
 php artisan adminphp:make:block Quote
 ```
 
-The command creates only the class `app/AdminPhp/Blocks/QuoteBlock.php`, with a `text` field:
+The command creates the class `app/AdminPhp/Blocks/QuoteBlock.php`, with a `text` field, and its view, `resources/views/blocks/quote.blade.php`, which displays it:
 
 ```php
 namespace App\AdminPhp\Blocks;
@@ -296,4 +296,4 @@ class QuoteBlock extends Block
 }
 ```
 
-The field is `translatable()` when the site has several content languages. What is left for you to do is allow the block in a `Blocks` field (`->allow([QuoteBlock::class])`) and create its view, `resources/views/blocks/quote.blade.php`.
+The field is `translatable()` when the site has several content languages. What is left for you to do is allow the block in a `Blocks` field: `->allow([...Blocks::DEFAULTS, QuoteBlock::class])`.

@@ -271,7 +271,7 @@ Les libellés sont écrits dans la langue de l’admin (`Titre`, `Adresse` en fr
 php artisan adminphp:make:block Quote
 ```
 
-La commande crée seulement la classe `app/AdminPhp/Blocks/QuoteBlock.php`, avec un champ `text` :
+La commande crée la classe `app/AdminPhp/Blocks/QuoteBlock.php`, avec un champ `text`, et sa vue, `resources/views/blocks/quote.blade.php`, qui l’affiche :
 
 ```php
 namespace App\AdminPhp\Blocks;
@@ -296,4 +296,4 @@ class QuoteBlock extends Block
 }
 ```
 
-Le champ est `translatable()` quand le site a plusieurs langues de contenu. Il vous reste à autoriser le bloc dans un champ `Blocks` (`->allow([QuoteBlock::class])`) et à créer sa vue, `resources/views/blocks/quote.blade.php`.
+Le champ est `translatable()` quand le site a plusieurs langues de contenu. Il vous reste à autoriser le bloc dans un champ `Blocks` : `->allow([...Blocks::DEFAULTS, QuoteBlock::class])`.

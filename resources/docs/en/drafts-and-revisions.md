@@ -53,9 +53,9 @@ No column needs to be added to the model: drafts and versions are stored in the 
 
 ### Saving Changes
 
-As long as an item is not published, "Save" writes the changes to the item itself: nobody sees it yet, so there is nothing to protect.
+Changes [save themselves](/docs/forms#when-changes-are-saved) shortly after you stop typing. As long as an item is not published, they are written to the item itself: nobody sees it yet, so there is nothing to protect.
 
-Once the item is published, "Save" (or ⌘/Ctrl+S) stores the changes in its draft, and the site keeps the live version. The message "Saved, not published yet" confirms it, the form header shows "Saved, not published", and the "Publication" card reminds you "Saved changes are waiting to be published", with the date and author of the last save.
+Once the item is published, they go to its draft, and the site keeps the live version. The form header shows "Saved, not published", and the "Publication" card reminds you "Saved changes are waiting to be published", with the date and author of the last save.
 
 An item has a single draft: each save adds to it, whoever saves. When they reopen the form, editors find the draft, not the live version.
 
@@ -103,7 +103,7 @@ The message "Version restored, to publish" confirms it. If the form has unsaved 
 Items waiting for publication can be found in several places in the admin:
 
 - in the module's listing, the "To publish" tab groups them, and the "To publish" badge flags them in the status column (see [Listings](/docs/listings));
-- on the [dashboard](/docs/dashboard), the module's card counts the items "to publish", and "Recent activity" shows who saved changes or published, and when.
+- on the [dashboard](/docs/dashboard), your own drafts come first, under "Pick up where you left off", each module counts the items "to publish", and "Recent activity" shows who saved changes or published, and when.
 
 ## Reading Drafts and Versions in Code
 

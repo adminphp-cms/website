@@ -1,6 +1,7 @@
 # Blocs
 
 - [Introduction](#introduction)
+- [Les blocs par défaut](#les-blocs-par-defaut)
 - [Créer un bloc](#creer-un-bloc)
     - [Le générateur](#le-generateur)
     - [Les propriétés du bloc](#les-proprietes-du-bloc)
@@ -34,23 +35,41 @@ Les blocs permettent aux éditeurs de composer une page à partir de briques que
 
 Servez-vous des blocs quand la mise en page d’un contenu change d’une page à l’autre : la présentation d’un projet, un article, une page « À propos ». Pour une structure fixe, des champs ordinaires suffisent (voir [Champs](/docs/fields)).
 
+## Les blocs par défaut
+
+AdminPHP est livré avec trois blocs, dans `AdminPhp\Blocks`. Un champ `Blocks` les propose sans aucune configuration :
+
+| Classe | Type | Champs |
+| --- | --- | --- |
+| `TextBlock` | `text` | `body`, un texte riche |
+| `ImageBlock` | `image` | `image`, `alt` (dans la colonne latérale) et `caption` |
+| `QuoteBlock` | `quote` | `quote` et `author` |
+
+Chacun a une vue simple, sans style. Écrivez la vôtre dans `resources/views/blocks/{type}.blade.php`, qui passe en premier, ou copiez celles du package pour les modifier :
+
+```bash
+php artisan vendor:publish --tag=adminphp-blocks
+```
+
+Pour proposer les vôtres à côté, voir [Le champ Blocks](#le-champ-blocks).
+
 ## Créer un bloc
 
 ### Le générateur
 
-La commande `adminphp:make:block` crée la classe du bloc dans `app/AdminPhp/Blocks` :
+La commande `adminphp:make:block` crée la classe du bloc dans `app/AdminPhp/Blocks`, et sa vue dans `resources/views/blocks` :
 
 ```bash
 php artisan adminphp:make:block Quote
 ```
 
-Le nom peut finir par `Block` ou non : `Quote` et `QuoteBlock` créent tous deux `app/AdminPhp/Blocks/QuoteBlock.php`. Si le fichier existe déjà, la commande s’arrête ; ajoutez `--force` pour l’écraser :
+Le nom peut finir par `Block` ou non : `Quote` et `QuoteBlock` créent tous deux `app/AdminPhp/Blocks/QuoteBlock.php` et `resources/views/blocks/quote.blade.php`. Si la classe existe déjà, la commande s’arrête. Une vue déjà présente est gardée. Ajoutez `--force` pour écraser les deux, y compris une vue que vous avez modifiée :
 
 ```bash
 php artisan adminphp:make:block Quote --force
 ```
 
-Le bloc généré contient un champ `text` obligatoire, traduisible quand le site a plusieurs langues :
+Le bloc généré contient un champ `text` obligatoire, traduisible quand le site a plusieurs langues, que sa vue affiche :
 
 ```php
 namespace App\AdminPhp\Blocks;
@@ -159,29 +178,26 @@ public function form(): array
 
 ### Le champ Blocks
 
-Un champ `Blocks` ouvre une zone de blocs dans le formulaire d’un module. Sa méthode `allow()` liste les types de blocs que les éditeurs peuvent y insérer, dans l’ordre du menu :
+Un champ `Blocks` ouvre une zone de blocs dans le formulaire d’un module. Il propose les [blocs par défaut](#les-blocs-par-defaut), ou ceux que liste sa méthode `allow()`, dans l’ordre du menu :
 
 ```php
-use App\AdminPhp\Blocks\ImageBlock;
-use App\AdminPhp\Blocks\QuoteBlock;
-use App\AdminPhp\Blocks\TextBlock;
 use AdminPhp\Fields\Blocks;
 use AdminPhp\Fields\Text;
+use App\AdminPhp\Blocks\GalleryBlock;
 
 public function form(): array
 {
     return [
         Text::make('title')->label('Titre')->translatable()->required(),
         Blocks::make('content')->label('Contenu')->allow([
-            TextBlock::class,
-            ImageBlock::class,
-            QuoteBlock::class,
+            ...Blocks::DEFAULTS,
+            GalleryBlock::class,
         ]),
     ];
 }
 ```
 
-Sans `allow()`, la zone n’offre aucun bloc : l’admin affiche « Aucun type de bloc n’est autorisé » à la place de l’éditeur. Avec `required()`, le contenu doit compter au moins un bloc. Chaque bloc est validé avec les règles de ses propres champs.
+`Blocks::DEFAULTS` contient les trois blocs par défaut. Retirez-le pour ne proposer que les vôtres. Avec `required()`, le contenu doit compter au moins un bloc. Chaque bloc est validé avec les règles de ses propres champs.
 
 Un champ `Blocks` ne peut pas être traduisible : `translatable()` lève une `LogicException`. Traduisez plutôt les champs de ses blocs.
 
@@ -231,22 +247,19 @@ Sur le site, nommez la zone à afficher : `$project->renderBlocks('sidebar')` (v
 
 ### Insérer un bloc
 
-Sous les blocs, le champ « Ajouter un bloc, ou tapez / pour en chercher un » ouvre le menu des blocs autorisés, chacun avec son icône, son titre et sa description. Taper filtre le menu : `/image` ou `image` ne garde que les blocs dont le titre, la description ou le type contient « image », accents ignorés. Les flèches ↑ et ↓ parcourent le menu, Entrée insère le bloc choisi, Échap ferme le menu.
+La dernière ligne de la zone, « Écrivez ici, ou tapez / pour choisir un bloc », prend directement du texte : il devient un nouveau paragraphe. Taper `/` ouvre le menu des blocs autorisés, chacun avec son icône, son titre et sa description, suivis des formes du texte, comme un titre ou une liste. Le bouton « + » dans la marge ouvre le même menu.
 
-Entre deux blocs, et au-dessus du premier, un bouton « + » (« Insérer un bloc ici ») apparaît au survol. Il ouvre le même menu, avec son propre champ « Chercher un bloc ».
+Taper filtre le menu : `/image` ne garde que les blocs dont le titre, la description ou le type contient « image », accents ignorés. Les flèches ↑ et ↓ parcourent le menu, Entrée insère le bloc choisi, Échap ferme le menu.
+
+Entre deux blocs, et au-dessus du premier, un bouton « + » (« Insérer un bloc ici ») apparaît au survol. Il ouvre le menu des blocs, avec son propre champ « Chercher un bloc ».
 
 Un nouveau bloc reçoit les valeurs par défaut de ses champs, et son premier champ prend le focus.
 
 ### Sélectionner, déplacer et supprimer
 
-Cliquer ou écrire dans un bloc le sélectionne. Une barre d’outils apparaît alors au-dessus de lui :
+Cliquer ou écrire dans un bloc le sélectionne. Une poignée apparaît alors dans la marge : glissez-la pour déplacer le bloc, ou cliquez dessus pour ses actions, « Monter », « Descendre », « Dupliquer » et « Supprimer ».
 
-- la poignée « Glisser pour déplacer », pour déplacer le bloc par glisser-déposer ;
-- l’icône et le titre du bloc ;
-- les outils de mise en forme du texte riche en cours d’édition ;
-- les boutons « Monter », « Descendre », « Dupliquer » et « Supprimer ».
-
-Supprimer un bloc qui a du contenu demande une confirmation (« Supprimer ce bloc « Image » et son contenu ? »). Un bloc dupliqué est inséré juste sous l’original, avec une copie de son contenu.
+Un bloc dupliqué est inséré juste sous l’original, avec une copie de son contenu. Un bloc supprimé disparaît tout de suite, sans confirmation : le message « Bloc « Image » supprimé » propose « Annuler », tout comme ⌘Z (Ctrl + Z).
 
 Un bloc dont le type n’est plus dans `allow()` affiche « Type de bloc inconnu : quote » au lieu de ses champs, et l’enregistrement est refusé tant qu’il reste là. Supprimez-le, ou remettez son type dans `allow()`.
 
@@ -369,7 +382,7 @@ Pour remplacer une vue en gardant toutes les zones, passez `null` comme nom de c
 
 ### Une vue manquante
 
-Un bloc dont la vue n’existe pas encore ne casse pas la page. Tant que `APP_DEBUG` est activé, il est remplacé par un cadre rouge qui indique le fichier à créer : « Bloc « gallery » sans vue : créez resources/views/blocks/gallery.blade.php ». En production, avec `APP_DEBUG=false`, il n’affiche rien.
+Sans vue de votre part, un bloc par défaut utilise celle du package. Tout autre bloc dont la vue n’existe pas encore ne casse pas la page. Tant que `APP_DEBUG` est activé, il est remplacé par un cadre rouge qui indique le fichier à créer : « Bloc « gallery » sans vue : créez resources/views/blocks/gallery.blade.php ». En production, avec `APP_DEBUG=false`, il n’affiche rien.
 
 ## Lire le contenu d’un bloc
 

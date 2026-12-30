@@ -88,7 +88,7 @@ The API rejects whatever makes no sense for a single content:
 
 ### Dashboard
 
-The card of a singleton shows no count, but its state: "Live", "Offline", "Changes to publish", or "Not created yet".
+The line of a singleton shows no count, but its state: "Live", "Offline", "Changes to publish", or "Not created yet".
 
 ## On the Site
 

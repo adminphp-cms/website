@@ -78,7 +78,7 @@ The macro also adds an index on `status`, `publish_start_at`, and `publish_end_a
 
 ### Publishing an Item
 
-"Save" keeps an item offline. "Publish", next to it, puts the item online with the form's changes, whether they are saved or not. On a new item, "Publish" saves it and then publishes it.
+An offline item saves itself while you write (see [Forms](/docs/forms#when-changes-are-saved)), and stays offline. "Publish" puts it online with the form's changes, whether they are saved or not. On a new item, "Publish" saves it and then publishes it.
 
 Before publishing, AdminPHP validates the whole item: an item with an empty required field, or with a value that is no longer valid, is not published, and the fields to fix are displayed.
 
@@ -110,7 +110,7 @@ The "Unpublish" button of the "Publication" card, after confirmation, takes a pu
 What "Save" (or Cmd/Ctrl+S) does on a published item depends on the model:
 
 - without `HasRevisions`, the changes are saved on the item, and the site shows them right away;
-- with `HasRevisions`, they wait in a draft, and the site keeps the published version until you click "Publish changes".
+- with `HasRevisions`, they are saved as you write and wait in a draft, and the site keeps the published version until you click "Publish changes".
 
 See [Drafts and Revisions](/docs/drafts-and-revisions).
 

@@ -81,7 +81,7 @@ Créez le premier compte administrateur :
 php artisan adminphp:user
 ```
 
-La commande demande l’email, le nom et le mot de passe (8 caractères minimum). Ils peuvent aussi être donnés directement :
+La commande demande l’email, le nom et le mot de passe (8 caractères minimum, sauf dans l’environnement `local`). Ils peuvent aussi être donnés directement :
 
 ```bash
 php artisan adminphp:user camille@atelier-lumen.ch --name="Camille Martin"

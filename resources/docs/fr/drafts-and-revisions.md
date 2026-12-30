@@ -53,9 +53,9 @@ Aucune colonne n’est à ajouter au modèle : brouillons et versions sont rang�
 
 ### Enregistrer des modifications
 
-Tant qu’un contenu n’est pas publié, « Enregistrer » écrit les modifications sur le contenu : personne ne le voit encore, il n’y a rien à protéger.
+Les modifications [s’enregistrent toutes seules](/docs/forms#quand-les-modifications-sont-enregistrees) peu après que vous arrêtez d’écrire. Tant qu’un contenu n’est pas publié, elles sont écrites sur le contenu : personne ne le voit encore, il n’y a rien à protéger.
 
-Une fois le contenu publié, « Enregistrer » (ou ⌘/Ctrl+S) range les modifications dans son brouillon, et le site garde la version en ligne. Le message « Enregistré, pas encore publié » le confirme, l’en-tête du formulaire indique « Enregistré, non publié », et la carte « Publication » rappelle « Des modifications enregistrées attendent d’être publiées », avec la date et l’auteur du dernier enregistrement.
+Une fois le contenu publié, elles vont dans son brouillon, et le site garde la version en ligne. L’en-tête du formulaire indique « Enregistré, non publié », et la carte « Publication » rappelle « Des modifications enregistrées attendent d’être publiées », avec la date et l’auteur du dernier enregistrement.
 
 Un contenu a un seul brouillon : chaque enregistrement le complète, quelle que soit la personne qui enregistre. En rouvrant le formulaire, les éditeurs retrouvent le brouillon, pas la version en ligne.
 
@@ -103,7 +103,7 @@ Le message « Version restaurée, à publier » le confirme. Si le formulaire a 
 Les contenus qui attendent une publication se retrouvent à plusieurs endroits de l’admin :
 
 - dans la liste du module, l’onglet « À publier » les regroupe, et le badge « À publier » les signale dans la colonne de statut (voir [Listes](/docs/listings)) ;
-- sur le [tableau de bord](/docs/dashboard), la carte du module compte les contenus « à publier », et « Activité récente » montre qui a enregistré des modifications ou publié, et quand.
+- sur le [tableau de bord](/docs/dashboard), vos propres brouillons viennent en premier, chaque module compte les contenus « à publier », et « Activité récente » montre qui a enregistré des modifications ou publié, et quand.
 
 ## Lire les brouillons et les versions dans le code
 

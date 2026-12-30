@@ -81,7 +81,7 @@ Create the first administrator account:
 php artisan adminphp:user
 ```
 
-The command asks for the email, the name, and the password (8 characters minimum). They may also be given directly:
+The command asks for the email, the name, and the password (8 characters minimum, except in the `local` environment). They may also be given directly:
 
 ```bash
 php artisan adminphp:user camille@atelier-lumen.ch --name="Camille Martin"

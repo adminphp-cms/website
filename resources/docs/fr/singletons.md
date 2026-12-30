@@ -88,7 +88,7 @@ L’API refuse ce qui n’a pas de sens pour un contenu unique :
 
 ### Tableau de bord
 
-La carte d’une page unique ne montre pas de compte, mais son état : « En ligne », « Hors ligne », « Modifications à publier », ou « Pas encore créé ».
+La ligne d’une page unique ne montre pas de compte, mais son état : « En ligne », « Hors ligne », « Modifications à publier », ou « Pas encore créé ».
 
 ## Sur le site
 

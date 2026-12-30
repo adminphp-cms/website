@@ -3,6 +3,7 @@
 - [Introduction](#introduction)
 - [adminphp:install](#adminphpinstall)
 - [adminphp:user](#adminphpuser)
+- [adminphp:two-factor:reset](#adminphptwo-factorreset)
 - [adminphp:token](#adminphptoken)
 - [adminphp:make:module](#adminphpmakemodule)
     - [Module de base](#module-de-base)
@@ -20,9 +21,10 @@ AdminPHP ajoute ces commandes à Artisan :
 | --- | --- |
 | `adminphp:install` | Publie la configuration, les migrations, `routes/adminphp.php` et les fichiers de l’admin, puis lance les migrations |
 | `adminphp:user` | Crée un compte de l’admin, ou change le mot de passe et le rôle d’un compte existant |
+| `adminphp:two-factor:reset` | Désactive la double authentification d’un utilisateur qui a perdu son téléphone |
 | `adminphp:token` | Crée ou révoque les clés d’accès des assistants IA |
 | `adminphp:make:module` | Crée un module avec son modèle et sa migration, déclaré dans `routes/adminphp.php` |
-| `adminphp:make:block` | Crée un bloc |
+| `adminphp:make:block` | Crée un bloc avec sa vue |
 | `adminphp:media:regenerate` | Refait les copies responsives des images |
 | `adminphp:media:sync-usages` | Reconstruit le suivi des fichiers utilisés par les contenus |
 
@@ -63,10 +65,18 @@ php artisan adminphp:user camille@exemple.ch --name="Camille Martin" --role=edit
 | --- | --- |
 | `email` | L’adresse du compte à créer, ou dont changer le mot de passe |
 | `--name=` | Le nom affiché dans l’admin |
-| `--password=` | Le mot de passe, demandé s’il manque |
+| `--password=` | Le mot de passe, demandé s’il manque : 8 caractères ou plus, sauf dans l’environnement `local` |
 | `--role=` | `admin` (par défaut pour un nouveau compte) ou `editor` |
 
 Ce qui manque est demandé. Avec l’adresse d’un compte existant, la commande change son mot de passe, et son rôle si `--role` est donné. Voir [Utilisateurs et rôles](/docs/users).
+
+## adminphp:two-factor:reset
+
+```bash
+php artisan adminphp:two-factor:reset camille@exemple.ch
+```
+
+Désactive la [double authentification](/docs/two-factor) d’un utilisateur qui a perdu à la fois son téléphone et ses codes de secours. Il reçoit un e-mail, se connecte de nouveau avec son seul mot de passe, et peut la réactiver.
 
 ## adminphp:token
 
@@ -108,6 +118,7 @@ Sans option, la commande propose un module de base : des contenus publiables, av
 | `--sortable` | `HasPosition` | Ordre manuel |
 | `--nested` | `HasNesting` | Contenus imbriqués (implique `--sortable`) |
 | `--blocks` | `HasBlocks` | Un contenu fait de blocs |
+| `--factory` | `HasFactory` | La [factory](/docs/content-from-code#les-factories) du modèle, pour les tests et les seeders |
 | `--force` | | Remplace le modèle et le module existants |
 
 ```bash
@@ -120,7 +131,8 @@ php artisan adminphp:make:module MenuLink --nested --translatable
 - `app/Models/Project.php`, avec les traits choisis ;
 - une migration `create_projects_table`, avec les colonnes qu’ils demandent ;
 - `app/AdminPhp/Modules/ProjectModule.php`, avec un premier formulaire ;
-- la déclaration du module dans `routes/adminphp.php`.
+- la déclaration du module dans `routes/adminphp.php` ;
+- `database/factories/ProjectFactory.php`, avec `--factory`.
 
 Une migration déjà présente pour la même table n’est pas recréée. Lancez ensuite `php artisan migrate`. Voir [Premier module](/docs/first-module).
 
@@ -130,7 +142,7 @@ Une migration déjà présente pour la même table n’est pas recréée. Lancez
 php artisan adminphp:make:block Gallery
 ```
 
-Crée `app/AdminPhp/Blocks/GalleryBlock.php`, avec un premier champ de texte. `--force` remplace un bloc existant. Ajoutez ensuite le bloc à l’`allow()` d’un champ `Blocks`, et créez sa vue. Voir [Blocs](/docs/blocks).
+Crée `app/AdminPhp/Blocks/GalleryBlock.php`, avec un premier champ de texte, et sa vue, `resources/views/blocks/gallery.blade.php`. Une vue déjà présente est gardée ; `--force` remplace les deux fichiers. Ajoutez ensuite le bloc à l’`allow()` d’un champ `Blocks`. Voir [Blocs](/docs/blocks).
 
 ## adminphp:media:regenerate
 

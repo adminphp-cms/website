@@ -81,6 +81,7 @@ return [
                 'trees' => ['en' => 'Ordering and Trees', 'fr' => 'Ordre et arborescences'],
                 'singletons' => ['en' => 'Singletons', 'fr' => 'Pages uniques'],
                 'blocks' => ['en' => 'Blocks', 'fr' => 'Blocs'],
+                'content-from-code' => ['en' => 'Creating Content from Code', 'fr' => 'Créer des contenus par le code'],
             ],
         ],
         [
@@ -104,6 +105,7 @@ return [
             'title' => ['en' => 'Administration', 'fr' => 'Administration'],
             'pages' => [
                 'users' => ['en' => 'Users and Roles', 'fr' => 'Utilisateurs et rôles'],
+                'two-factor' => ['en' => 'Two-Factor Authentication', 'fr' => 'Double authentification'],
                 'locks' => ['en' => 'Edit Locks', 'fr' => 'Verrous d’édition'],
                 'dashboard' => ['en' => 'Dashboard', 'fr' => 'Tableau de bord'],
                 'mcp' => ['en' => 'AI Assistants (MCP)', 'fr' => 'Assistants IA (MCP)'],

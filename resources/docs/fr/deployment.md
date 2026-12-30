@@ -44,6 +44,8 @@ ADMINPHP_LOCALE=fr
 ADMINPHP_MEDIA_DISK=public
 ADMINPHP_IMAGE_DRIVER=gd
 ADMINPHP_MEDIA_QUEUE=
+
+ADMINPHP_2FA_REQUIRED=false
 ```
 
 | Variable | Rôle |
@@ -55,6 +57,7 @@ ADMINPHP_MEDIA_QUEUE=
 | `ADMINPHP_MEDIA_DISK` | Le disque de la médiathèque |
 | `ADMINPHP_IMAGE_DRIVER` | `gd` ou `imagick` |
 | `ADMINPHP_MEDIA_QUEUE` | La connexion de file d’attente des copies d’images |
+| `ADMINPHP_2FA_REQUIRED` | Qui doit utiliser la [double authentification](/docs/two-factor) : `false`, `admin` ou `true` |
 
 Voir [Configuration](/docs/configuration).
 
@@ -99,13 +102,38 @@ Ce dossier doit survivre aux déploiements : sur un déploiement par versions (E
 
 ### Stockage dans le cloud
 
-Sur une plateforme sans disque persistant, ou avec plusieurs serveurs, utilisez un disque S3 (ou compatible) :
+Sur une plateforme sans disque persistant, ou avec plusieurs serveurs, utilisez Amazon S3 ou un service compatible. Installez d’abord son adaptateur :
+
+```bash
+composer require league/flysystem-aws-s3-v3
+```
+
+Ajoutez ensuite `visibility` au disque `s3` de `config/filesystems.php`. Le site montre les fichiers à leur propre adresse : sans cette clé, ils sont envoyés en privé et les images ne se chargent pas.
+
+```php
+'s3' => [
+    // …
+    'visibility' => 'public',
+    'throw' => true, // La raison d’un échec va dans les logs
+],
+```
+
+Le bucket doit accepter les ACL publiques. Par exemple, pour [Exoscale](https://www.exoscale.com/object-storage/), avec un bucket `mon-site` dans la zone `ch-gva-2` :
 
 ```dotenv
 ADMINPHP_MEDIA_DISK=s3
+AWS_ACCESS_KEY_ID=…
+AWS_SECRET_ACCESS_KEY=…
+AWS_DEFAULT_REGION=ch-gva-2
+AWS_BUCKET=mon-site
+AWS_ENDPOINT=https://sos-ch-gva-2.exo.io
+AWS_URL=https://mon-site.sos-ch-gva-2.exo.io
 ```
 
-Le disque doit donner des adresses publiques : réglez son `url` dans `config/filesystems.php` et rendez les fichiers lisibles publiquement.
+Quand le disque refuse un fichier, l’éditeur voit une erreur et rien n’est ajouté à la médiathèque. Quand il refuse une copie responsive, le site montre l’original : une fois le disque réparé, lancez `php artisan adminphp:media:regenerate`.
+
+> [!NOTE]
+> Si un service compatible refuse les sommes de contrôle que les SDK AWS récents ajoutent à chaque envoi, réglez aussi `'request_checksum_calculation' => 'when_required'` et `'response_checksum_validation' => 'when_required'` sur le disque.
 
 ### Traitement des images
 

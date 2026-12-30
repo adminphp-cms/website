@@ -1,30 +1,41 @@
 # Dashboard
 
 - [Introduction](#introduction)
-- [Module Cards](#module-cards)
+- [Picking Up Where You Left Off](#picking-up-where-you-left-off)
+- [Contents](#contents)
     - [Title, Icon, and Description](#title-icon-and-description)
-    - [Counters](#counters)
+    - [Where Each Module Stands](#where-each-module-stands)
     - [Singletons](#singletons)
 - [Recent Activity](#recent-activity)
     - [What Is Recorded](#what-is-recorded)
     - [What Is Not Recorded](#what-is-not-recorded)
+- [Latest Files and Users](#latest-files-and-users)
 - [Dashboard Data](#dashboard-data)
 
 ## Introduction
 
-The dashboard is the first page of the admin, at the admin's address (`/admin` by default). It greets the user ("Hello, Claire", or "Good evening" from 6 p.m.), shows the date, then displays where your content stands: one card per module, and the team's latest saves and publications.
+The dashboard is the first page of the admin, at the admin's address (`/admin` by default). It greets the user ("Hello, Claire", or "Good evening" from 6 p.m.), shows the date, then opens on what is left to finish. Below, cards show the contents, the latest files, the team's activity, and the users.
 
-It is the same for every user, editors and administrators alike. It is built from your modules, with nothing to configure.
+It is built from your modules, with nothing to configure. The users card shows only to administrators.
 
-## Module Cards
+## Picking Up Where You Left Off
 
-Every module declared in `routes/adminphp.php` has its card, in the order of declaration, as in the menu. Clicking the card opens the module's list; the "+" button ("Create in Projects") opens the form for a new item directly.
+The top of the page shows up to four items to finish, the most recent first and in large, with its cover:
+
+- "Changes to publish": your own drafts on published items, in the modules with `HasRevisions`;
+- "Not published yet": the items of the whole team that were never put online.
+
+When nothing is waiting, the page asks "What would you like to write?", with a button for each module.
+
+## Contents
+
+Every module declared in `routes/adminphp.php` has its line in the "Content" card, in the order of declaration, as in the menu. Clicking it opens the module's list; the "+" button ("Create in Projects") opens the form for a new item directly.
 
 With no modules at all, the dashboard displays "No modules yet". See [Your First Module](/docs/first-module) to create one.
 
 ### Title, Icon, and Description
 
-The card reuses the module's title and icon. A module without publishing also displays its description, or "Content" if it has none:
+The line reuses the module's title and icon. The description shows only for a singleton without publishing:
 
 ```php
 use AdminPhp\Modules\Module;
@@ -44,36 +55,36 @@ class ProjectModule extends Module
 
 `$icon` is the name of a [Lucide](https://lucide.dev) icon in lowercase with hyphens (`file-text`, `newspaper`, `briefcase`, `calendar`, and so on), `file-text` by default. See [Modules](/docs/modules).
 
-### Counters
+### Where Each Module Stands
 
-The large number on the card is the number of items in the module. Items in the trash are not counted. An empty module displays "Nothing yet, get started".
+Under its title, a publishable module (whose model uses `HasPublication`) says where its items stand, for example "24 live, 2 to publish". Each part shows only if it is not zero:
 
-A publishable module (whose model uses `HasPublication`) adds badges, each displayed only if it is not zero:
-
-| Badge | Items counted |
+| Text | Items counted |
 | --- | --- |
-| "3 live" | Published items |
+| "24 live" | Published items |
 | "2 offline" | Items that were never published or were unpublished |
-| "1 to publish" | Published items with changes waiting in a draft (modules with `HasRevisions`) |
+| "2 to publish" | Published items with changes waiting in a draft (modules with `HasRevisions`) |
+
+The other modules show their number of items. Items in the trash are not counted. An empty module displays "Nothing yet, get started".
 
 > [!NOTE]
 > "Live" counts items with the published status, including those whose [publication window](/docs/publishing) has not started yet or has ended. The site, for its part, shows only those returned by the `published()` scope.
 
 ### Singletons
 
-The card of a [singleton](/docs/singletons) has no counter and no "+" button: it displays the module's description, and its link opens the form directly. Its badges say where the item stands: "Live", "Offline", "Changes to publish", or "Not created yet" as long as it has never been saved.
+The line of a [singleton](/docs/singletons) has no count and no "+" button, and opens the form directly. It says where the item stands: "Live", "Offline", "Changes to publish", or "Not created yet" as long as it has never been saved.
 
 ## Recent Activity
 
-Under the cards, the "Recent activity" block lists the eight latest saves and publications, all modules combined, from newest to oldest. Each line says who did what, on which item, in which module, and when:
+The "Recent activity" card lists the latest saves and publications, all modules combined, from newest to oldest. Each line says who did what, on which item, and when:
 
-> **Claire** published Lake House · Projects · 2 hours ago
+> Claire Morel published **Lake House**, 2 hours ago
 >
-> **Paul** saved changes to Renovating a Barn · Articles · 3 days ago
+> Paul saved changes to **Renovating a Barn**, 3 days ago
 
-A change made by an AI assistant through [MCP](/docs/mcp) ends with "via" and the name of its access key, for example "· via Claude".
+A change made by an AI assistant through [MCP](/docs/mcp) ends with "via" and the name of its access key, for example "via Claude".
 
-The item's title leads to its form. It is displayed in the default language of the content, using its live value. As long as nothing has been saved, the block displays "No activity yet".
+The item's title leads to its form. It is displayed in the default language of the content, using its live value. As long as nothing has been saved, the card says that the team's saves and publications will show up there.
 
 ### What Is Recorded
 
@@ -93,15 +104,22 @@ Everything else leaves no trace in the activity:
 - unpublishing, moving to the trash, deletion, and duplication;
 - the media library, the [settings](/docs/settings), and the [users](/docs/users).
 
-When an item is moved to the trash or deleted, its lines disappear from the activity. The block may then show fewer than eight.
+When an item is moved to the trash or deleted, its lines disappear from the activity.
+
+## Latest Files and Users
+
+"Latest files" shows the last files added to the [media library](/docs/media-library). Clicking one opens its details.
+
+Administrators also see the "Users" card: the people who logged in last, with their role, and the invitations still waiting. "Manage users" leads to the ["Users" page](/docs/users).
 
 ## Dashboard Data
 
-The admin reads two routes of its API, reserved for signed-in AdminPHP users:
+The admin reads these routes of its API, among others, reserved for signed-in AdminPHP users:
 
 | Request | Content |
 | --- | --- |
 | `GET /admin/api/modules` | The modules, with `count`, and `counts` (`published`, `unpublished`, `pendingChanges`) for publishable modules |
+| `GET /admin/api/resume` | The items to finish, with `title`, `coverUrl`, `state` (`pending` or `unpublished`), and `at` |
 | `GET /admin/api/activity` | The eight latest activity entries |
 
 Each activity entry has this shape:

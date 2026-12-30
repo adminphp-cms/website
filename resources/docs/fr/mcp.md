@@ -73,6 +73,8 @@ Chaque utilisateur crée ses clés sur la page « Mon compte », dans la carte �
 4. cochez « Autoriser l’écriture » si l’assistant doit modifier des contenus ;
 5. cliquez sur « Créer une clé ».
 
+Si vous utilisez la [double authentification](/docs/two-factor#les-cles-dacces-des-assistants-ia), un code est aussi demandé : la clé ouvre votre compte sans code.
+
 L’admin affiche alors le réglage à copier pour l’assistant choisi, avec la clé dedans.
 
 > [!WARNING]
@@ -84,7 +86,7 @@ Une clé est en lecture seule par défaut : l’assistant ne voit pas les outils
 
 ### Expiration et révocation
 
-Toutes les clés expirent. La carte liste les vôtres avec leurs droits, leur date d’expiration et leur dernière utilisation. « Révoquer » supprime une clé : l’assistant qui l’utilise perd aussitôt son accès. Les clés d’un utilisateur [désactivé](/docs/users#desactiver-un-utilisateur) sont refusées aussi.
+Toutes les clés expirent. La carte liste les vôtres avec leurs droits, leur date d’expiration et leur dernière utilisation. « Révoquer » supprime une clé : l’assistant qui l’utilise perd aussitôt son accès. Les clés d’un utilisateur [désactivé](/docs/users#desactiver-un-utilisateur) sont refusées aussi, comme celles d’un utilisateur qui n’a pas activé la [double authentification](/docs/two-factor#les-cles-dacces-des-assistants-ia) quand le site l’exige.
 
 ### En ligne de commande
 

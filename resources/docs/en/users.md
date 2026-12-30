@@ -63,6 +63,7 @@ Users live in the `adminphp_users` table (with the `table_prefix` of the configu
 | `password` | Hashed password, `null` until an invited user has chosen one |
 | `role` | `admin` or `editor` (`AdminPhp\Enums\UserRole` enum) |
 | `remember_token` | "Stay logged in" token |
+| `two_factor_secret`, `two_factor_recovery_codes`, `two_factor_last_step`, `two_factor_enabled_at` | [Two-factor authentication](/docs/two-factor): the secret and the recovery codes are encrypted |
 | `last_login_at` | Last login |
 | `deactivated_at` | Date of deactivation, `null` for an active account |
 
@@ -120,7 +121,7 @@ $user->isActive();  // Not deactivated
 
 ## Creating a User from the Command Line
 
-The `adminphp:user` command creates a user. Without arguments, it asks for the email, the name, and the password (8 characters minimum). A new user is an administrator by default:
+The `adminphp:user` command creates a user. Without arguments, it asks for the email, the name, and the password (8 characters minimum, except in the `local` environment, where any password will do). A new user is an administrator by default:
 
 ```bash
 php artisan adminphp:user
@@ -151,7 +152,7 @@ php artisan adminphp:user claire@atelier-morel.fr --password="new-password"
 
 ## The Users Page
 
-Administrators manage the other users from "Administration" › "Users". The list shows each user's name, email, role, status ("Active", "Invitation sent", or "Deactivated"), and last login, with a search field. Your own row carries the "You" badge.
+Administrators manage the other users from "Administration" › "Users". The list shows each user's name, email, role, status ("Active", "Invitation sent", or "Deactivated"), and last login, with a search field. Your own row carries the "You" badge, and a "2FA" badge marks the users of [two-factor authentication](/docs/two-factor).
 
 ### Inviting a User
 
@@ -181,6 +182,8 @@ The invitation email states the duration in days. An expired link displays "This
 
 Click a user to change their name, email, or role. Nobody can change their own role: an administrator cannot remove their own rights by mistake.
 
+For a user who lost their phone and their recovery codes, "Reset" turns off their [two-factor authentication](/docs/two-factor#a-lost-phone). It asks for your own password.
+
 There is no way to delete a user: an account that should no longer be used is deactivated. This way, their name stays attached to the versions and media they created.
 
 ### Deactivating a User
@@ -200,6 +203,10 @@ The login page asks for the email and the password, with a "Stay logged in" chec
 
 The "Forgot your password?" link sends an email with a link to choose a new password. The response is the same whether or not the address has an account, so as not to reveal who has access to the admin. Choosing the new password logs the user in, and invalidates the "Stay logged in" cookies of their other browsers.
 
+Users of [two-factor authentication](/docs/two-factor) then enter a code, after the password as after choosing a new one.
+
+When a session expires while someone is writing, the admin asks for the password over the page: nothing they wrote is lost.
+
 Link requests are limited to 5 per minute, and password changes to 10 per minute.
 
 ## The My Account Page
@@ -209,6 +216,7 @@ Each user, editor or administrator, manages their own account from their name at
 - **Profile**: name and login email. Changing the email requires the current password.
 - **Appearance**: the admin theme, "System", "Light", or "Dark". This choice is specific to the browser.
 - **Password**: current password, new password (8 characters minimum), and confirmation. The "Stay logged in" cookies of the other browsers become worthless: they will have to log in again.
+- **Two-factor authentication**: a code from the user's phone after the password. See [Two-Factor Authentication](/docs/two-factor).
 - **AI assistants**: the keys that let Claude, Codex, or another assistant work with the account. This card shows only when the [MCP server](/docs/mcp) is installed.
 
 ## Restricting Access to the Admin
@@ -231,12 +239,13 @@ The admin path, its domain, and its middleware can also be set in `config/adminp
 
 ## Emails
 
-AdminPHP sends two emails, as Laravel notifications through the `mail` channel:
+AdminPHP sends three kinds of emails, as Laravel notifications through the `mail` channel:
 
 | Notification | Sent when |
 | --- | --- |
 | `AdminPhp\Notifications\InvitationNotification` | An administrator invites someone, or resends an invitation |
 | `AdminPhp\Notifications\ResetPasswordNotification` | Someone requests a "forgot password" link |
+| `AdminPhp\Notifications\TwoFactorNotification` | The two-factor authentication of a user changes, or a recovery code is used |
 
 They are sent with your application's mail configuration (`MAIL_MAILER`, `MAIL_FROM_ADDRESS`...), and the site name in the subject of the invitation comes from `APP_NAME`. Their links lead to the admin, at the address in `APP_URL`: check it in production.
 
@@ -286,6 +295,7 @@ $admin = User::factory()->create();                     // Administrator, passwo
 $editor = User::factory()->editor()->create();
 $invited = User::factory()->invited()->create();        // Without a password
 $former = User::factory()->deactivated()->create();
+$protected = User::factory()->withTwoFactor()->create(); // Asked for a code
 ```
 
 Its methods:
@@ -294,6 +304,8 @@ Its methods:
 | --- | --- |
 | `isAdmin()` | The user has the administrator role |
 | `isActive()` | The user is not deactivated |
+| `hasTwoFactor()` | The user has turned on two-factor authentication |
+| `mustTurnOnTwoFactor()` | The site requires it from the user, who has not turned it on yet |
 | `hasPendingInvitation()` | The user has not chosen a password yet |
 | `deactivate()` | Deactivates the account and invalidates its "Stay logged in" cookies |
 | `activate()` | Reactivates the account |

@@ -13,6 +13,8 @@
 - [Configuration](#configuration)
 - [Translations](#translations)
 - [After the Update](#after-the-update)
+- [Upgrading to 0.4 from 0.3](#upgrading-to-04-from-03)
+- [Upgrading to 0.3 from 0.2](#upgrading-to-03-from-02)
 
 ## Introduction
 
@@ -20,21 +22,21 @@ Upgrading AdminPHP takes two commands: `composer update` for the package code, t
 
 ## Versioning Policy
 
-AdminPHP follows [semantic versioning](https://semver.org/): a `MAJOR.MINOR.PATCH` number. A patch release (0.1.3 → 0.1.4) only fixes bugs, a minor release adds features, and a major release may change the API.
+AdminPHP follows [semantic versioning](https://semver.org/): a `MAJOR.MINOR.PATCH` number. A patch release (0.4.1 → 0.4.2) only fixes bugs, a minor release adds features, and a major release may change the API.
 
 ### Before 1.0
 
-Until 1.0, a minor release (0.1 → 0.2) may change the API. Require `^0.1` in your `composer.json`: you receive the fixes and additions of 0.1, and never 0.2 unless you choose it.
+Until 1.0, a minor release (0.3 → 0.4) may change the API. Require `^0.4` in your `composer.json`: you receive the fixes and additions of 0.4, and never 0.5 unless you choose it.
 
 ```json
 {
     "require": {
-        "adminphp-cms/core": "^0.1"
+        "adminphp-cms/core": "^0.4"
     }
 }
 ```
 
-To move to the next minor version, change the constraint (`^0.2`) after reading its release notes.
+To move to the next minor version, change the constraint (`^0.5`) after reading its release notes.
 
 ### Release Notes
 
@@ -132,3 +134,27 @@ php artisan adminphp:media:sync-usages
 ```
 
 If you cache routes or configuration, rebuild the caches after the update. See [Artisan Commands](/docs/artisan-commands) and [Deployment](/docs/deployment).
+
+## Upgrading to 0.4 from 0.3
+
+```bash
+composer require adminphp-cms/core:^0.4
+php artisan adminphp:install --migrate
+```
+
+- **Migration**: four new columns in the users table, for [two-factor authentication](/docs/two-factor). Until it has run, everybody logs in with their password only.
+- **Login messages**: they now come from the package's translations. If you changed `auth.failed` or `auth.throttle` for the admin, move your texts to `session` in `lang/vendor/adminphp/{locale}/messages.php`.
+- **`related()`** reads `relatedItems` when it is already loaded. Reload it if your code changes the links in between (see [Related Content](/docs/relations)).
+- **`adminphp:make:block --force`** now also overwrites the view of the block.
+
+## Upgrading to 0.3 from 0.2
+
+```bash
+composer require adminphp-cms/core:^0.3
+php artisan adminphp:install --migrate
+```
+
+- **Migrations**: the table of the access keys, and a column on the revisions.
+- **Phone photos**: upright photos uploaded with GD could be turned the wrong way. `php artisan adminphp:media:regenerate` repairs them.
+- **Your own blocks**: `Block` gains `viewData()`, `view()`, and `$view`. Rename yours if a block already uses one of these names for something else.
+- **`Blocks` fields without `allow()`** offered nothing, and now offer the [default blocks](/docs/blocks#the-default-blocks).
